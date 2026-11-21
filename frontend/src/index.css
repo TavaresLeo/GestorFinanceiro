@@ -157,6 +157,15 @@
   }
 }
 
+@keyframes ticker-scroll {
+  0% {
+    transform: translateX(0);
+  }
+  100% {
+    transform: translateX(-50%);
+  }
+}
+
 .animate-sheet-in {
   animation: sheet-in 0.26s cubic-bezier(0.22, 1, 0.36, 1);
 }
@@ -177,12 +186,17 @@
   animation: halo 5s ease-in-out infinite;
 }
 
+.animate-ticker-scroll {
+  animation: ticker-scroll 48s linear infinite;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .animate-sheet-in,
   .animate-fade-in,
   .animate-toast-in,
   .animate-shake,
-  .animate-halo {
+  .animate-halo,
+  .animate-ticker-scroll {
     animation: none;
   }
 }

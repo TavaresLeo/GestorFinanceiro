@@ -401,66 +401,80 @@ export function InvestmentsPage() {
         </div>
       </div>
 
-      {/* Termômetro de Bolsas Globais */}
-      <section aria-label="Termômetro de bolsas globais">
-        <div className="flex gap-2.5 overflow-x-auto pb-1 scrollbar-none scroll-smooth">
-          {loadingRadar && !marketRadar ? (
-            <div className="glass-soft flex w-full items-center justify-center px-4 py-3 text-xs text-muted">
-              Carregando bolsas mundiais...
-            </div>
-          ) : (marketRadar?.indices.data ?? []).length === 0 ? (
-            <div className="glass-soft flex w-full items-center justify-between px-4 py-3 text-xs text-muted">
-              <span>Bolsas mundiais indisponíveis no momento.</span>
-              {marketRadar?.indices.error ? (
-                <span className="text-coral-300">{marketRadar.indices.error}</span>
-              ) : null}
-            </div>
-          ) : (
-            (marketRadar?.indices.data ?? []).map((idx) => {
-              const positive = idx.changePercent >= 0;
-              return (
-                <div
-                  key={idx.symbol}
-                  className="glass-soft flex min-w-[168px] shrink-0 flex-col justify-between px-3.5 py-2.5"
-                >
-                  <div className="flex items-center justify-between gap-2">
-                    <span className="text-[10px] font-medium uppercase tracking-wider text-muted">
-                      {idx.region}
-                    </span>
-                    <span
-                      className={cn(
-                        'inline-flex items-center gap-1 text-[10px] font-medium',
-                        idx.isOpen ? 'text-emerald-300' : 'text-muted',
-                      )}
+      {/* Termômetro de Bolsas Globais (Marquee contínuo com pausa no hover) */}
+      <section aria-label="Termômetro de bolsas globais" className="overflow-hidden">
+        {loadingRadar && !marketRadar ? (
+          <div className="glass-soft flex w-full items-center justify-center px-4 py-3 text-xs text-muted">
+            Carregando bolsas mundiais...
+          </div>
+        ) : (marketRadar?.indices.data ?? []).length === 0 ? (
+          <div className="glass-soft flex w-full items-center justify-between px-4 py-3 text-xs text-muted">
+            <span>Bolsas mundiais indisponíveis no momento.</span>
+            {marketRadar?.indices.error ? (
+              <span className="text-coral-300">{marketRadar.indices.error}</span>
+            ) : null}
+          </div>
+        ) : (
+          <div className="group flex w-max animate-ticker-scroll hover:[animation-play-state:paused]">
+            {[0, 1].map((dupIndex) => (
+              <div
+                key={dupIndex}
+                aria-hidden={dupIndex === 1}
+                className="flex shrink-0 gap-2.5 pr-2.5"
+              >
+                {(marketRadar?.indices.data ?? []).map((idx) => {
+                  const positive = idx.changePercent >= 0;
+                  return (
+                    <div
+                      key={`${dupIndex}-${idx.symbol}`}
+                      className="glass-soft flex min-w-[176px] shrink-0 flex-col justify-between px-3.5 py-2.5 transition-all duration-300 hover:-translate-y-0.5 hover:border-[#D4AF37]/50 hover:bg-[#1C1610]/85 hover:shadow-[0_12px_28px_rgba(212,175,55,0.12)]"
                     >
-                      <span
-                        className={cn(
-                          'h-1.5 w-1.5 rounded-full',
-                          idx.isOpen ? 'bg-[#D4AF37] animate-pulse' : 'bg-white/25',
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="text-[10px] font-medium uppercase tracking-wider text-muted">
+                          {idx.region}
+                        </span>
+                        <span
+                          className={cn(
+                            'inline-flex items-center gap-1 text-[10px] font-medium',
+                            idx.isOpen ? 'text-emerald-300' : 'text-muted',
+                          )}
+                        >
+                          <span
+                            className={cn(
+                              'h-1.5 w-1.5 rounded-full',
+                              idx.isOpen ? 'bg-[#D4AF37] animate-pulse' : 'bg-white/25',
+                            )}
+                          />
+                          {idx.isOpen ? 'Aberto' : 'Fechado'}
+                        </span>
+                      </div>
+                      <p className="mt-1 text-xs font-semibold text-mint-50">{idx.name}</p>
+                      <div className="mt-1 flex items-baseline justify-between gap-2 tabular">
+                        {idx.unavailable ? (
+                          <span className="text-[11px] text-muted">Ref. regional</span>
+                        ) : (
+                          <>
+                            <span className="text-xs text-mint-100/90">
+                              {idx.price.toLocaleString('pt-BR', { maximumFractionDigits: 0 })}
+                            </span>
+                            <span
+                              className={cn(
+                                'text-xs font-semibold',
+                                positive ? 'text-emerald-300' : 'text-coral-400',
+                              )}
+                            >
+                              {formatSignedPercent(idx.changePercent)}
+                            </span>
+                          </>
                         )}
-                      />
-                      {idx.isOpen ? 'Aberto' : 'Fechado'}
-                    </span>
-                  </div>
-                  <p className="mt-1 text-xs font-semibold text-mint-50">{idx.name}</p>
-                  <div className="mt-1 flex items-baseline justify-between gap-2 tabular">
-                    <span className="text-xs text-mint-100/90">
-                      {idx.price.toLocaleString('pt-BR', { maximumFractionDigits: 0 })}
-                    </span>
-                    <span
-                      className={cn(
-                        'text-xs font-semibold',
-                        positive ? 'text-emerald-300' : 'text-coral-400',
-                      )}
-                    >
-                      {formatSignedPercent(idx.changePercent)}
-                    </span>
-                  </div>
-                </div>
-              );
-            })
-          )}
-        </div>
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            ))}
+          </div>
+        )}
       </section>
 
       {/* Câmbio Internacional em Tempo Real */}
@@ -481,10 +495,11 @@ export function InvestmentsPage() {
             (marketRadar?.currencies?.data ?? []).map((cur) => {
               const positive = cur.changePercent >= 0;
               const isJpy = cur.code === 'JPY';
+              const decimals = isJpy ? 4 : 2;
               return (
                 <div
                   key={cur.code}
-                  className="glass-soft flex flex-col justify-between px-3.5 py-2.5"
+                  className="glass-soft flex flex-col justify-between px-3.5 py-2.5 transition-all duration-300 hover:-translate-y-0.5 hover:border-[#D4AF37]/50 hover:bg-[#1C1610]/85 hover:shadow-[0_16px_40px_rgba(212,175,55,0.13)]"
                 >
                   <div className="flex items-center justify-between gap-1.5">
                     <span className="text-xs font-medium text-muted">
@@ -505,15 +520,29 @@ export function InvestmentsPage() {
                   <p className="mt-1 text-base font-bold text-mint-50 tabular">
                     R${' '}
                     {cur.bidBrl.toLocaleString('pt-BR', {
-                      minimumFractionDigits: isJpy ? 4 : 2,
-                      maximumFractionDigits: isJpy ? 4 : 2,
+                      minimumFractionDigits: decimals,
+                      maximumFractionDigits: decimals,
                     })}
                   </p>
-                  {isJpy && typeof cur.per100Brl === 'number' ? (
-                    <p className="text-[10px] text-muted tabular">
-                      100 JPY = {formatBrlNumber(cur.per100Brl)}
-                    </p>
-                  ) : null}
+                  <div className="mt-0.5 flex flex-wrap items-center justify-between gap-1 text-[10px] text-muted tabular">
+                    {typeof cur.highBrl === 'number' && typeof cur.lowBrl === 'number' ? (
+                      <span>
+                        Máx{' '}
+                        {cur.highBrl.toLocaleString('pt-BR', {
+                          minimumFractionDigits: decimals,
+                          maximumFractionDigits: decimals,
+                        })}{' '}
+                        · Mín{' '}
+                        {cur.lowBrl.toLocaleString('pt-BR', {
+                          minimumFractionDigits: decimals,
+                          maximumFractionDigits: decimals,
+                        })}
+                      </span>
+                    ) : null}
+                    {isJpy && typeof cur.per100Brl === 'number' ? (
+                      <span>100 JPY = {formatBrlNumber(cur.per100Brl)}</span>
+                    ) : null}
+                  </div>
                 </div>
               );
             })
@@ -527,7 +556,7 @@ export function InvestmentsPage() {
           <Surface className="p-4 text-sm text-coral-300">{indicatorsError}</Surface>
         ) : (
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
-            <Surface className="p-4">
+            <Surface interactive className="p-4">
               <div className="flex items-center justify-between gap-2">
                 <span className="text-xs font-medium text-muted">Selic Meta</span>
                 <span className="badge border border-[#D4AF37]/30 bg-[#D4AF37]/15 text-[#FDE68A]">
@@ -544,7 +573,7 @@ export function InvestmentsPage() {
               </p>
             </Surface>
 
-            <Surface className="p-4">
+            <Surface interactive className="p-4">
               <div className="flex items-center justify-between gap-2">
                 <span className="text-xs font-medium text-muted">CDI Anualizado</span>
                 <span className="badge border border-[#D4AF37]/30 bg-[#D4AF37]/15 text-[#FDE68A]">
@@ -562,25 +591,37 @@ export function InvestmentsPage() {
               </p>
             </Surface>
 
-            <Surface className="p-4">
-              <div className="flex items-center justify-between gap-2">
-                <span className="text-xs font-medium text-muted">IPCA (12 meses)</span>
-                <span className="badge border border-[#D4AF37]/30 bg-[#D4AF37]/15 text-[#FDE68A]">
-                  Fonte: Banco Central
-                </span>
+            <Surface interactive className="flex flex-col justify-between p-4">
+              <div>
+                <div className="flex items-center justify-between gap-2">
+                  <span className="text-xs font-medium text-muted">IPCA (12 meses)</span>
+                  <span className="badge border border-[#D4AF37]/30 bg-[#D4AF37]/15 text-[#FDE68A]">
+                    Fonte: Banco Central
+                  </span>
+                </div>
+                <p className="mt-2 text-2xl font-bold tracking-tight text-gold-300 tabular">
+                  {loadingIndicators && !indicators
+                    ? '—'
+                    : formatPercent(indicators?.ipca.accumulated12mPercent ?? 0)}
+                </p>
               </div>
-              <p className="mt-2 text-2xl font-bold tracking-tight text-gold-300 tabular">
-                {loadingIndicators && !indicators
-                  ? '—'
-                  : formatPercent(indicators?.ipca.accumulated12mPercent ?? 0)}
-              </p>
-              <p className="mt-1 text-[11px] text-muted tabular">
-                Último mês: {formatPercent(indicators?.ipca.latestMonthlyPercent ?? 0)} · Poupança:{' '}
-                {formatPercent(indicators?.poupanca.monthlyPercent ?? 0)}/mês
-              </p>
+              <div className="mt-1.5 flex items-center justify-between gap-2">
+                <p className="text-[11px] text-muted tabular">
+                  Mês: {formatPercent(indicators?.ipca.latestMonthlyPercent ?? 0)} · Poup.:{' '}
+                  {formatPercent(indicators?.poupanca.monthlyPercent ?? 0)}
+                </p>
+                <a
+                  href="https://www.tesourodireto.com.br/titulos/precos-e-taxas.htm"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex shrink-0 items-center gap-1 rounded-lg border border-[#D4AF37]/30 bg-[#D4AF37]/15 px-2 py-1 text-[11px] font-semibold text-[#FDE68A] transition hover:bg-[#D4AF37]/25"
+                >
+                  Tesouro IPCA+ <ExternalLinkIcon className="h-3 w-3" />
+                </a>
+              </div>
             </Surface>
 
-            <Surface className="flex flex-col justify-between p-4">
+            <Surface interactive className="flex flex-col justify-between p-4">
               <div>
                 <div className="flex items-center justify-between gap-2">
                   <span className="text-xs font-medium text-muted">Tesouro Selic</span>
@@ -1320,6 +1361,7 @@ export function InvestmentsPage() {
                   title: `CDB ${cdbPct}%`,
                   subtitle: `IR ${simulation.cdb.irRatePercent}%`,
                   color: '#34D399',
+                  href: 'https://statusinvest.com.br/renda-fixa',
                   data: simulation.cdb,
                 },
                 {
@@ -1327,6 +1369,7 @@ export function InvestmentsPage() {
                   title: `LCI ${lciPct}%`,
                   subtitle: 'Isento IR',
                   color: '#6EE7B7',
+                  href: 'https://statusinvest.com.br/renda-fixa',
                   data: simulation.lci,
                 },
                 {
@@ -1334,6 +1377,7 @@ export function InvestmentsPage() {
                   title: 'Tesouro Selic',
                   subtitle: `IR ${simulation.tesouroSelic.irRatePercent}%`,
                   color: '#FBBF24',
+                  href: 'https://www.tesourodireto.com.br/titulos/precos-e-taxas.htm',
                   data: simulation.tesouroSelic,
                 },
                 {
@@ -1341,6 +1385,7 @@ export function InvestmentsPage() {
                   title: 'Poupança',
                   subtitle: 'Isento IR',
                   color: '#FB7185',
+                  href: 'https://www.tesourodireto.com.br/titulos/precos-e-taxas.htm',
                   data: simulation.poupanca,
                 },
                 {
@@ -1348,57 +1393,68 @@ export function InvestmentsPage() {
                   title: 'Cesta FIIs',
                   subtitle: `DY ${formatPercent(fiiAvgDyPercent, 1)}`,
                   color: '#38BDF8',
+                  href: 'https://statusinvest.com.br/fundos-imobiliarios',
                   data: simulation.fiiBasket,
                 },
               ].map((item) => {
                 const isBest = item.data.netFinalCents === simulation.bestNet;
                 return (
-                  <div
+                  <a
                     key={item.key}
+                    href={item.href}
+                    target="_blank"
+                    rel="noopener noreferrer"
                     className={cn(
-                      'rounded-2xl border p-3 transition',
+                      'group flex flex-col justify-between rounded-2xl border p-3 transition-all duration-300 hover:-translate-y-0.5 hover:border-[#D4AF37]/50 hover:bg-[#1C1610]/85 hover:shadow-[0_16px_40px_rgba(212,175,55,0.13)]',
                       isBest
-                        ? 'border-[#D4AF37]/50 bg-[#D4AF37]/[0.08] shadow-[0_0_24px_-12px_rgba(212,175,55,0.45)]'
-                        : 'border-[#D4AF37]/10 bg-[#1A1410]/70',
+                        ? 'border-[#D4AF37]/45 bg-[#D4AF37]/[0.08] shadow-[0_0_24px_-12px_rgba(212,175,55,0.45)]'
+                        : 'border-[#D4AF37]/15 bg-[#1A1410]/70',
                     )}
                   >
-                    <div className="flex items-center justify-between gap-1">
-                      <span className="flex items-center gap-1.5 text-xs font-semibold text-mint-50">
-                        <span
-                          className="h-2 w-2 rounded-full"
-                          style={{ backgroundColor: item.color }}
-                        />
-                        {item.title}
-                      </span>
-                      <span className="text-[10px] text-muted">{item.subtitle}</span>
+                    <div>
+                      <div className="flex items-center justify-between gap-1">
+                        <span className="flex items-center gap-1.5 text-xs font-semibold text-mint-50">
+                          <span
+                            className="h-2 w-2 rounded-full"
+                            style={{ backgroundColor: item.color }}
+                          />
+                          {item.title}
+                        </span>
+                        <span className="text-[10px] text-muted">{item.subtitle}</span>
+                      </div>
+
+                      <p className="mt-2 text-base font-bold text-mint-50 tabular">
+                        {formatBRL(item.data.netFinalCents)}
+                      </p>
+
+                      <div className="mt-1.5 space-y-0.5 text-[10px] text-muted tabular">
+                        <div className="flex justify-between">
+                          <span>Lucro</span>
+                          <span className="text-emerald-300">
+                            +{formatBRL(item.data.netProfitCents)}
+                          </span>
+                        </div>
+                        <div className="flex justify-between">
+                          <span>Real IPCA</span>
+                          <span
+                            className={
+                              item.data.realReturnVsIpcaPercent >= 0
+                                ? 'text-emerald-300'
+                                : 'text-coral-300'
+                            }
+                          >
+                            {item.data.realReturnVsIpcaPercent >= 0 ? '+' : ''}
+                            {formatPercent(item.data.realReturnVsIpcaPercent)}
+                          </span>
+                        </div>
+                      </div>
                     </div>
 
-                    <p className="mt-2 text-base font-bold text-mint-50 tabular">
-                      {formatBRL(item.data.netFinalCents)}
-                    </p>
-
-                    <div className="mt-1.5 space-y-0.5 text-[10px] text-muted tabular">
-                      <div className="flex justify-between">
-                        <span>Lucro</span>
-                        <span className="text-emerald-300">
-                          +{formatBRL(item.data.netProfitCents)}
-                        </span>
-                      </div>
-                      <div className="flex justify-between">
-                        <span>Real IPCA</span>
-                        <span
-                          className={
-                            item.data.realReturnVsIpcaPercent >= 0
-                              ? 'text-emerald-300'
-                              : 'text-coral-300'
-                          }
-                        >
-                          {item.data.realReturnVsIpcaPercent >= 0 ? '+' : ''}
-                          {formatPercent(item.data.realReturnVsIpcaPercent)}
-                        </span>
-                      </div>
+                    <div className="mt-2.5 flex items-center justify-between border-t border-[#D4AF37]/10 pt-2 text-[10px] font-semibold text-[#FDE68A]/85 group-hover:text-[#FDE68A]">
+                      <span>Acessar / Investir</span>
+                      <ExternalLinkIcon className="h-3 w-3" />
                     </div>
-                  </div>
+                  </a>
                 );
               })}
             </div>

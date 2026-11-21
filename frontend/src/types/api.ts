@@ -365,6 +365,7 @@ export interface GlobalIndexQuote {
   changePercent: number;
   isOpen: boolean;
   currency: string;
+  unavailable?: boolean;
 }
 
 export interface CryptoQuote {
@@ -404,6 +405,8 @@ export interface CurrencyQuote {
   symbol: string;
   flag: string;
   bidBrl: number;
+  highBrl?: number;
+  lowBrl?: number;
   per100Brl?: number;
   changePercent: number;
   updatedAt: string;

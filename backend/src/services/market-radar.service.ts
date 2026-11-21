@@ -7,11 +7,11 @@ const FETCH_TIMEOUT_MS = 5000;
 const USER_AGENT = 'Mozilla/5.0 (compatible; FinancasApp/3.1)';
 
 const CACHE_KEYS = {
-  indices: 'market_radar_indices_v2',
+  indices: 'market_radar_indices_v3',
   crypto: 'market_radar_crypto_v1',
   tesouro: 'market_radar_tesouro_v1',
   fiis: 'market_radar_fiis_v2',
-  currencies: 'market_radar_currencies_v1',
+  currencies: 'market_radar_currencies_v2',
   b3: 'market_radar_b3_v1',
   usStocks: 'market_radar_us_stocks_v1',
   quarterlyTrend: 'market_radar_trend_3m_v1',
@@ -36,6 +36,7 @@ export type GlobalIndexQuote = {
   changePercent: number;
   isOpen: boolean;
   currency: string;
+  unavailable?: boolean;
 };
 
 export type CryptoQuote = {
@@ -75,6 +76,8 @@ export type CurrencyQuote = {
   symbol: string;
   flag: string;
   bidBrl: number;
+  highBrl: number;
+  lowBrl: number;
   per100Brl?: number;
   changePercent: number;
   updatedAt: string;
@@ -436,6 +439,27 @@ const INDEX_DEFINITIONS = [
   },
 ] as const;
 
+const REGIONAL_SOUTH_AMERICA_INDICES = [
+  {
+    symbol: 'MVD',
+    name: 'BVM (Montevidéu)',
+    region: 'Uruguai',
+    timeZone: 'America/Montevideo',
+    open: [10, 0] as const,
+    close: [17, 0] as const,
+    currency: 'UYU',
+  },
+  {
+    symbol: 'ASU',
+    name: 'BVPASA (Assunção)',
+    region: 'Paraguai',
+    timeZone: 'America/Asuncion',
+    open: [9, 30] as const,
+    close: [16, 30] as const,
+    currency: 'PYG',
+  },
+] as const;
+
 async function fetchGlobalIndices(): Promise<GlobalIndexQuote[]> {
   const settled = await Promise.allSettled(
     INDEX_DEFINITIONS.map(async (def): Promise<GlobalIndexQuote> => {
@@ -459,6 +483,21 @@ async function fetchGlobalIndices(): Promise<GlobalIndexQuote[]> {
   if (items.length === 0) {
     throw new Error('Não foi possível obter cotações das bolsas mundiais.');
   }
+
+  // Praças sul-americanas sem ticker intradiário ativo no Yahoo Finance (fallback regional gracioso).
+  for (const reg of REGIONAL_SOUTH_AMERICA_INDICES) {
+    items.push({
+      symbol: reg.symbol,
+      name: reg.name,
+      region: reg.region,
+      price: 0,
+      changePercent: 0,
+      isOpen: isExchangeOpen(reg.timeZone, reg.open[0], reg.open[1], reg.close[0], reg.close[1]),
+      currency: reg.currency,
+      unavailable: true,
+    });
+  }
+
   return items;
 }
 
@@ -672,6 +711,8 @@ const CURRENCY_DEFS = [
 
 type AwesomeApiQuoteRaw = {
   bid?: string;
+  high?: string;
+  low?: string;
   pctChange?: string;
   create_date?: string;
 };
@@ -708,12 +749,17 @@ async function fetchExchangeRatesFromBcb(): Promise<CurrencyQuote[]> {
         Number.isFinite(prevRaw) && prevRaw > 0 ? roundTo(((bidRaw - prevRaw) / prevRaw) * 100, 2) : 0;
 
       const isJpy = def.code === 'JPY';
+      const decimals = isJpy ? 4 : 2;
+      const bidBrl = roundTo(bidRaw, decimals);
+      const prevBrl = Number.isFinite(prevRaw) && prevRaw > 0 ? roundTo(prevRaw, decimals) : bidBrl;
       return {
         code: def.code,
         name: def.name,
         symbol: def.symbol,
         flag: def.flag,
-        bidBrl: roundTo(bidRaw, isJpy ? 4 : 2),
+        bidBrl,
+        highBrl: Math.max(bidBrl, prevBrl),
+        lowBrl: Math.min(bidBrl, prevBrl),
         per100Brl: isJpy ? roundTo(bidRaw * 100, 2) : undefined,
         changePercent,
         updatedAt: latest.data,
@@ -761,12 +807,18 @@ export async function fetchExchangeRates(): Promise<CurrencyQuote[]> {
       if (!Number.isFinite(bidRaw) || bidRaw <= 0) continue;
 
       const isJpy = def.code === 'JPY';
+      const decimals = isJpy ? 4 : 2;
+      const bidBrl = roundTo(bidRaw, decimals);
+      const highRaw = Number.parseFloat(String(raw.high ?? '0'));
+      const lowRaw = Number.parseFloat(String(raw.low ?? '0'));
       quotes.push({
         code: def.code,
         name: def.name,
         symbol: def.symbol,
         flag: def.flag,
-        bidBrl: roundTo(bidRaw, isJpy ? 4 : 2),
+        bidBrl,
+        highBrl: Number.isFinite(highRaw) && highRaw > 0 ? roundTo(highRaw, decimals) : bidBrl,
+        lowBrl: Number.isFinite(lowRaw) && lowRaw > 0 ? roundTo(lowRaw, decimals) : bidBrl,
         per100Brl: isJpy ? roundTo(bidRaw * 100, 2) : undefined,
         changePercent: Number.isFinite(pct) ? roundTo(pct, 2) : 0,
         updatedAt: raw.create_date ?? new Date().toISOString(),
