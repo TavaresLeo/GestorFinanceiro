@@ -1,0 +1,32 @@
+# ===========================================================================
+# financas.service — unit systemd (modo usuário). Cópia de exemplo.
+#
+# Template de serviço. Instale seguindo a seção "Serviço systemd" do README.
+#
+# Troque o ACCESS_PIN em backend/.env antes de ativar.
+# ===========================================================================
+
+[Unit]
+Description=Financas - controle financeiro pessoal local
+
+[Service]
+Type=simple
+WorkingDirectory=__PROJECT_DIR__/backend
+
+# O .env primeiro; NODE_ENV=production depois sobrescreve (sem pino-pretty).
+EnvironmentFile=__PROJECT_DIR__/backend/.env
+Environment=NODE_ENV=production APP_PORT=8000
+
+# Node absoluto: o systemd não carrega o PATH do seu shell.
+ExecStart=__NODE_BIN__ "__PROJECT_DIR__/backend/dist/server.js"
+
+Restart=on-failure
+RestartSec=3
+
+# Tempo para o Fastify fechar o SQLite antes do SIGKILL.
+TimeoutStopSec=15
+
+NoNewPrivileges=yes
+
+[Install]
+WantedBy=default.target

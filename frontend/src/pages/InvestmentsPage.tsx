@@ -1,0 +1,1174 @@
+import { useCallback, useEffect, useMemo, useState } from 'react';
+import { Button } from '../components/ui/Button';
+import { MoneyInput } from '../components/ui/MoneyInput';
+import { Surface } from '../components/ui/Surface';
+import {
+  CheckIcon,
+  ExternalLinkIcon,
+  RefreshIcon,
+  ShieldAlertIcon,
+  SparkIcon,
+  TrendingUpIcon,
+} from '../components/ui/icons';
+import { useApiResource } from '../hooks/useApiResource';
+import { useToast } from '../hooks/useToast';
+import { cn } from '../lib/cn';
+import { formatBRL } from '../lib/money';
+import { errorMessage } from '../services/api';
+import { investmentsService } from '../services/investments.service';
+import type {
+  AdvisorInsight,
+  FixedIncomeResult,
+  MarketIndicators,
+  MarketRadarResponse,
+} from '../types/api';
+
+function getRegressiveIrRate(days: number): number {
+  if (days <= 180) return 0.225;
+  if (days <= 360) return 0.2;
+  if (days <= 720) return 0.175;
+  return 0.15;
+}
+
+function computeLocalFixedIncome(params: {
+  initialCents: number;
+  monthlyCents: number;
+  months: number;
+  annualRatePercent: number;
+  ipca12mPercent: number;
+  applyRegressiveIr: boolean;
+}): FixedIncomeResult {
+  const initialCents = Math.max(0, Math.round(params.initialCents));
+  const monthlyCents = Math.max(0, Math.round(params.monthlyCents));
+  const months = Math.max(1, Math.round(params.months));
+
+  const monthlyRate = Math.pow(1 + params.annualRatePercent / 100, 1 / 12) - 1;
+  let balance = initialCents;
+  for (let m = 0; m < months; m += 1) {
+    balance = balance * (1 + monthlyRate) + monthlyCents;
+  }
+
+  const totalInvestedCents = initialCents + monthlyCents * months;
+  const grossFinalCents = Math.round(balance);
+  const grossProfitCents = Math.max(0, grossFinalCents - totalInvestedCents);
+
+  const irRate = params.applyRegressiveIr ? getRegressiveIrRate(months * 30) : 0;
+  const irWithheldCents = Math.round(grossProfitCents * irRate);
+  const netFinalCents = grossFinalCents - irWithheldCents;
+  const netProfitCents = netFinalCents - totalInvestedCents;
+
+  const netReturnPercent =
+    totalInvestedCents > 0 ? Math.round((netProfitCents / totalInvestedCents) * 10000) / 100 : 0;
+
+  const ipcaFactor = Math.pow(1 + params.ipca12mPercent / 100, months / 12);
+  const nominalFactor = totalInvestedCents > 0 ? netFinalCents / totalInvestedCents : 1;
+  const realReturnVsIpcaPercent = Math.round((nominalFactor / ipcaFactor - 1) * 10000) / 100;
+
+  return {
+    totalInvestedCents,
+    grossFinalCents,
+    grossProfitCents,
+    irRatePercent: Math.round(irRate * 1000) / 10,
+    irWithheldCents,
+    netFinalCents,
+    netProfitCents,
+    netReturnPercent,
+    realReturnVsIpcaPercent,
+    effectiveAnnualRatePercent: Math.round(params.annualRatePercent * 100) / 100,
+  };
+}
+
+function formatPercent(value: number, decimals = 2): string {
+  return `${value.toLocaleString('pt-BR', {
+    minimumFractionDigits: decimals,
+    maximumFractionDigits: decimals,
+  })}%`;
+}
+
+function formatBrlNumber(value: number): string {
+  return value.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+}
+
+function formatSignedPercent(value: number): string {
+  const prefix = value > 0 ? '+' : '';
+  return `${prefix}${formatPercent(value)}`;
+}
+
+const AGENT_STEPS = [
+  '1. Analisando dívidas e fluxo',
+  '2. Calculando opções BCB/FIIs',
+  '3. Revisando recomendação',
+] as const;
+
+const GOAL_OPTIONS = [
+  'Reserva de emergência',
+  'Renda passiva',
+  'Médio prazo',
+  'Quitar dívidas primeiro',
+] as const;
+
+export function InvestmentsPage() {
+  const { show } = useToast();
+
+  // Indicadores oficiais BCB
+  const loadIndicators = useCallback(
+    (signal: AbortSignal) => investmentsService.getIndicators(signal),
+    [],
+  );
+  const {
+    data: indicators,
+    loading: loadingIndicators,
+    error: indicatorsError,
+    reload: reloadIndicators,
+  } = useApiResource<MarketIndicators>(loadIndicators, []);
+
+  // Radar de Mercado Global (Bolsas, Tesouro Selic, FIIs, Top 10 Cripto)
+  const loadMarketRadar = useCallback(
+    (signal: AbortSignal) => investmentsService.getMarketRadar(signal),
+    [],
+  );
+  const {
+    data: marketRadar,
+    loading: loadingRadar,
+    reload: reloadMarketRadar,
+  } = useApiResource<MarketRadarResponse>(loadMarketRadar, []);
+
+  const [radarTab, setRadarTab] = useState<'fiis' | 'crypto'>('fiis');
+  const [refreshingBcb, setRefreshingBcb] = useState(false);
+
+  async function handleRefreshIndicators() {
+    setRefreshingBcb(true);
+    try {
+      await Promise.all([
+        investmentsService.getIndicators(undefined, true),
+        investmentsService.getMarketRadar(undefined, true),
+      ]);
+      reloadIndicators();
+      reloadMarketRadar();
+      show('Indicadores e radar de mercado atualizados.', 'success');
+    } catch (error) {
+      show(errorMessage(error), 'error');
+    } finally {
+      setRefreshingBcb(false);
+    }
+  }
+
+  // Simulador Rápido
+  const [simInitialCents, setSimInitialCents] = useState(20000); // R$ 200,00
+  const [simMonthlyCents, setSimMonthlyCents] = useState(0);
+  const [simMonths, setSimMonths] = useState(12);
+  const [cdbPct, setCdbPct] = useState(100);
+  const [lciPct, setLciPct] = useState(90);
+
+  const cdiAnnual = indicators?.cdi.annualizedPercent ?? 11.15;
+  const ipca12m = indicators?.ipca.accumulated12mPercent ?? 4.5;
+  const poupancaMonthly = indicators?.poupanca.monthlyPercent ?? 0.5;
+  const poupancaAnnual = (Math.pow(1 + poupancaMonthly / 100, 12) - 1) * 100;
+
+  const simulation = useMemo(() => {
+    const cdb = computeLocalFixedIncome({
+      initialCents: simInitialCents,
+      monthlyCents: simMonthlyCents,
+      months: simMonths,
+      annualRatePercent: cdiAnnual * (cdbPct / 100),
+      ipca12mPercent: ipca12m,
+      applyRegressiveIr: true,
+    });
+    const lci = computeLocalFixedIncome({
+      initialCents: simInitialCents,
+      monthlyCents: simMonthlyCents,
+      months: simMonths,
+      annualRatePercent: cdiAnnual * (lciPct / 100),
+      ipca12mPercent: ipca12m,
+      applyRegressiveIr: false,
+    });
+    const poupanca = computeLocalFixedIncome({
+      initialCents: simInitialCents,
+      monthlyCents: simMonthlyCents,
+      months: simMonths,
+      annualRatePercent: poupancaAnnual,
+      ipca12mPercent: ipca12m,
+      applyRegressiveIr: false,
+    });
+
+    const bestNet = Math.max(cdb.netFinalCents, lci.netFinalCents, poupanca.netFinalCents);
+    return { cdb, lci, poupanca, bestNet };
+  }, [simInitialCents, simMonthlyCents, simMonths, cdiAnnual, cdbPct, lciPct, ipca12m, poupancaAnnual]);
+
+  // Consultor Multi-Agentes
+  const [adviseAmountCents, setAdviseAmountCents] = useState(50000); // R$ 500,00
+  const [adviseGoal, setAdviseGoal] = useState<string>(GOAL_OPTIONS[0]);
+  const [adviseHorizon, setAdviseHorizon] = useState(12);
+  const [adviseQuestion, setAdviseQuestion] = useState('');
+  const [advising, setAdvising] = useState(false);
+  const [activeAgentStep, setActiveAgentStep] = useState(0);
+  const [insight, setInsight] = useState<AdvisorInsight | null>(null);
+  const [activeAgentTab, setActiveAgentTab] = useState<'review' | 'agent1' | 'agent2'>('review');
+
+  useEffect(() => {
+    const controller = new AbortController();
+    investmentsService
+      .getLatestInsight(controller.signal)
+      .then((res) => {
+        if (res.insight) setInsight(res.insight);
+      })
+      .catch(() => {
+        // Silencioso caso offline ou sem parecer anterior.
+      });
+    return () => controller.abort();
+  }, []);
+
+  useEffect(() => {
+    if (!advising) {
+      setActiveAgentStep(0);
+      return;
+    }
+    setActiveAgentStep(0);
+    const t1 = window.setTimeout(() => setActiveAgentStep(1), 1600);
+    const t2 = window.setTimeout(() => setActiveAgentStep(2), 3800);
+    return () => {
+      window.clearTimeout(t1);
+      window.clearTimeout(t2);
+    };
+  }, [advising]);
+
+  async function handleRunAdvisor(event: React.FormEvent) {
+    event.preventDefault();
+    if (adviseAmountCents < 100) {
+      show('Informe um valor mínimo de R$ 1,00 para análise.', 'error');
+      return;
+    }
+    setAdvising(true);
+    try {
+      const result = await investmentsService.advise({
+        amountCents: adviseAmountCents,
+        goal: adviseGoal,
+        horizonMonths: adviseHorizon,
+        question: adviseQuestion.trim() || undefined,
+      });
+      setInsight(result);
+      setActiveAgentTab('review');
+      show('Parecer multi-agentes concluído.', 'success');
+    } catch (error) {
+      show(errorMessage(error), 'error');
+    } finally {
+      setAdvising(false);
+    }
+  }
+
+  return (
+    <div className="space-y-6 animate-fade-in">
+      {/* Cabeçalho */}
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <p className="text-[11px] uppercase tracking-[0.22em] text-emerald-400/80">
+            Renda Fixa &amp; Consultor IA
+          </p>
+          <h1 className="mt-1 text-2xl font-bold tracking-tight text-mint-50">Investimentos</h1>
+        </div>
+
+        <div className="flex items-center gap-2">
+          {indicators?.stale ? (
+            <span className="badge border border-gold-400/30 bg-gold-400/10 text-gold-300">
+              Cache offline
+            </span>
+          ) : null}
+          <Button
+            variant="ghost"
+            size="sm"
+            onClick={() => void handleRefreshIndicators()}
+            disabled={refreshingBcb}
+          >
+            <RefreshIcon className={cn('h-3.5 w-3.5', refreshingBcb && 'animate-spin')} />
+            Atualizar BCB
+          </Button>
+        </div>
+      </div>
+
+      {/* Termômetro de Bolsas Globais */}
+      <section aria-label="Termômetro de bolsas globais">
+        <div className="flex gap-2.5 overflow-x-auto pb-1 scrollbar-none scroll-smooth">
+          {loadingRadar && !marketRadar ? (
+            <div className="glass-soft flex w-full items-center justify-center px-4 py-3 text-xs text-muted">
+              Carregando bolsas mundiais...
+            </div>
+          ) : (marketRadar?.indices.data ?? []).length === 0 ? (
+            <div className="glass-soft flex w-full items-center justify-between px-4 py-3 text-xs text-muted">
+              <span>Bolsas mundiais indisponíveis no momento.</span>
+              {marketRadar?.indices.error ? (
+                <span className="text-coral-300">{marketRadar.indices.error}</span>
+              ) : null}
+            </div>
+          ) : (
+            (marketRadar?.indices.data ?? []).map((idx) => {
+              const positive = idx.changePercent >= 0;
+              return (
+                <div
+                  key={idx.symbol}
+                  className="glass-soft flex min-w-[168px] shrink-0 flex-col justify-between px-3.5 py-2.5"
+                >
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="text-[10px] font-medium uppercase tracking-wider text-muted">
+                      {idx.region}
+                    </span>
+                    <span
+                      className={cn(
+                        'inline-flex items-center gap-1 text-[10px] font-medium',
+                        idx.isOpen ? 'text-emerald-300' : 'text-muted',
+                      )}
+                    >
+                      <span
+                        className={cn(
+                          'h-1.5 w-1.5 rounded-full',
+                          idx.isOpen ? 'bg-emerald-400 animate-pulse' : 'bg-white/25',
+                        )}
+                      />
+                      {idx.isOpen ? 'Aberto' : 'Fechado'}
+                    </span>
+                  </div>
+                  <p className="mt-1 text-xs font-semibold text-mint-50">{idx.name}</p>
+                  <div className="mt-1 flex items-baseline justify-between gap-2 tabular">
+                    <span className="text-xs text-mint-100/90">
+                      {idx.price.toLocaleString('pt-BR', { maximumFractionDigits: 0 })}
+                    </span>
+                    <span
+                      className={cn(
+                        'text-xs font-semibold',
+                        positive ? 'text-emerald-300' : 'text-coral-400',
+                      )}
+                    >
+                      {formatSignedPercent(idx.changePercent)}
+                    </span>
+                  </div>
+                </div>
+              );
+            })
+          )}
+        </div>
+      </section>
+
+      {/* Câmbio Internacional em Tempo Real */}
+      <section aria-label="Câmbio internacional">
+        <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-4">
+          {loadingRadar && !marketRadar ? (
+            <div className="glass-soft col-span-2 flex items-center justify-center px-3 py-2.5 text-xs text-muted sm:col-span-4">
+              Carregando cotações de câmbio...
+            </div>
+          ) : (marketRadar?.currencies?.data ?? []).length === 0 ? (
+            <div className="glass-soft col-span-2 flex items-center justify-between px-3 py-2.5 text-xs text-muted sm:col-span-4">
+              <span>Câmbio indisponível no momento.</span>
+              {marketRadar?.currencies?.error ? (
+                <span className="text-coral-300">{marketRadar.currencies.error}</span>
+              ) : null}
+            </div>
+          ) : (
+            (marketRadar?.currencies?.data ?? []).map((cur) => {
+              const positive = cur.changePercent >= 0;
+              const isJpy = cur.code === 'JPY';
+              return (
+                <div
+                  key={cur.code}
+                  className="glass-soft flex flex-col justify-between px-3.5 py-2.5"
+                >
+                  <div className="flex items-center justify-between gap-1.5">
+                    <span className="text-xs font-medium text-muted">
+                      <span aria-hidden="true" className="mr-1">
+                        {cur.flag}
+                      </span>
+                      {cur.name} {cur.code}
+                    </span>
+                    <span
+                      className={cn(
+                        'text-[11px] font-semibold tabular',
+                        positive ? 'text-emerald-300' : 'text-coral-400',
+                      )}
+                    >
+                      {formatSignedPercent(cur.changePercent)}
+                    </span>
+                  </div>
+                  <p className="mt-1 text-base font-bold text-mint-50 tabular">
+                    R${' '}
+                    {cur.bidBrl.toLocaleString('pt-BR', {
+                      minimumFractionDigits: isJpy ? 4 : 2,
+                      maximumFractionDigits: isJpy ? 4 : 2,
+                    })}
+                  </p>
+                  {isJpy && typeof cur.per100Brl === 'number' ? (
+                    <p className="text-[10px] text-muted tabular">
+                      100 JPY = {formatBrlNumber(cur.per100Brl)}
+                    </p>
+                  ) : null}
+                </div>
+              );
+            })
+          )}
+        </div>
+      </section>
+
+      {/* Cards de Indicadores Oficiais do Banco Central + Tesouro Selic */}
+      <section aria-label="Indicadores oficiais do Banco Central">
+        {indicatorsError && !indicators ? (
+          <Surface className="p-4 text-sm text-coral-300">{indicatorsError}</Surface>
+        ) : (
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
+            <Surface className="p-4">
+              <div className="flex items-center justify-between gap-2">
+                <span className="text-xs font-medium text-muted">Selic Meta</span>
+                <span className="badge border border-emerald-500/25 bg-emerald-500/10 text-emerald-300">
+                  Fonte: Banco Central
+                </span>
+              </div>
+              <p className="mt-2 text-2xl font-bold tracking-tight text-mint-50 tabular">
+                {loadingIndicators && !indicators
+                  ? '—'
+                  : `${formatPercent(indicators?.selic.annualPercent ?? 0)} a.a.`}
+              </p>
+              <p className="mt-1 text-[11px] text-muted">
+                Ref.: {indicators?.selic.referenceDate ?? '—'}
+              </p>
+            </Surface>
+
+            <Surface className="p-4">
+              <div className="flex items-center justify-between gap-2">
+                <span className="text-xs font-medium text-muted">CDI Anualizado</span>
+                <span className="badge border border-emerald-500/25 bg-emerald-500/10 text-emerald-300">
+                  Fonte: Banco Central
+                </span>
+              </div>
+              <p className="mt-2 text-2xl font-bold tracking-tight text-emerald-300 tabular">
+                {loadingIndicators && !indicators
+                  ? '—'
+                  : `${formatPercent(indicators?.cdi.annualizedPercent ?? 0)} a.a.`}
+              </p>
+              <p className="mt-1 text-[11px] text-muted tabular">
+                Mês: {formatPercent(indicators?.cdi.monthlyLatestPercent ?? 0)} · Ref.:{' '}
+                {indicators?.cdi.referenceDate ?? '—'}
+              </p>
+            </Surface>
+
+            <Surface className="p-4">
+              <div className="flex items-center justify-between gap-2">
+                <span className="text-xs font-medium text-muted">IPCA (12 meses)</span>
+                <span className="badge border border-emerald-500/25 bg-emerald-500/10 text-emerald-300">
+                  Fonte: Banco Central
+                </span>
+              </div>
+              <p className="mt-2 text-2xl font-bold tracking-tight text-gold-300 tabular">
+                {loadingIndicators && !indicators
+                  ? '—'
+                  : formatPercent(indicators?.ipca.accumulated12mPercent ?? 0)}
+              </p>
+              <p className="mt-1 text-[11px] text-muted tabular">
+                Último mês: {formatPercent(indicators?.ipca.latestMonthlyPercent ?? 0)} · Poupança:{' '}
+                {formatPercent(indicators?.poupanca.monthlyPercent ?? 0)}/mês
+              </p>
+            </Surface>
+
+            <Surface className="flex flex-col justify-between p-4">
+              <div>
+                <div className="flex items-center justify-between gap-2">
+                  <span className="text-xs font-medium text-muted">Tesouro Selic</span>
+                  <span className="badge border border-emerald-500/25 bg-emerald-500/10 text-emerald-300">
+                    {marketRadar?.tesouroSelic.data?.estimated ? 'Ref. BCB' : 'Tesouro Direto'}
+                  </span>
+                </div>
+                <p className="mt-2 text-lg font-bold tracking-tight text-mint-50 tabular">
+                  {marketRadar?.tesouroSelic.data
+                    ? formatBrlNumber(marketRadar.tesouroSelic.data.minInvestmentBrl)
+                    : '—'}
+                </p>
+                <p className="mt-0.5 text-[11px] text-muted tabular">
+                  {marketRadar?.tesouroSelic.data
+                    ? `Mínimo · Unit: ${formatBrlNumber(marketRadar.tesouroSelic.data.unitPriceBrl)}`
+                    : 'Carregando título...'}
+                </p>
+              </div>
+              <div className="mt-2 flex items-center justify-between gap-2">
+                <span className="truncate text-[11px] font-medium text-emerald-300">
+                  {marketRadar?.tesouroSelic.data?.rateLabel ?? '—'}
+                </span>
+                <a
+                  href={
+                    marketRadar?.tesouroSelic.data?.url ??
+                    'https://www.tesourodireto.com.br/titulos/precos-e-taxas.htm'
+                  }
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex shrink-0 items-center gap-1 rounded-lg border border-emerald-400/30 bg-emerald-500/10 px-2 py-1 text-[11px] font-semibold text-emerald-300 transition hover:bg-emerald-500/20"
+                >
+                  Ver <ExternalLinkIcon className="h-3 w-3" />
+                </a>
+              </div>
+            </Surface>
+          </div>
+        )}
+      </section>
+
+      {/* Cockpit Principal em 3 Colunas (12 cols no desktop, 1 col no mobile) */}
+      <div className="grid grid-cols-1 items-start gap-5 xl:grid-cols-12">
+        {/* Coluna Esquerda: B3 Ao Vivo (Futuros + Top 20 Ações) */}
+        <Surface className="p-5 xl:col-span-4">
+          <div className="flex items-center justify-between gap-2">
+            <div>
+              <h2 className="text-base font-semibold text-mint-50">B3 Ao Vivo</h2>
+              <p className="text-xs text-muted">Futuros e Top 20 ações mais movimentadas</p>
+            </div>
+            {(marketRadar?.b3Futures?.data?.[0]?.isOpen ?? false) ? (
+              <span className="badge border border-emerald-400/35 bg-emerald-500/15 text-emerald-300">
+                <span className="h-1.5 w-1.5 rounded-full bg-emerald-400 animate-pulse" />
+                Pregão aberto
+              </span>
+            ) : (
+              <span className="badge border border-white/10 bg-white/[0.04] text-muted">
+                Pregão fechado
+              </span>
+            )}
+          </div>
+
+          {/* 4 Mini-cards Futuros B3 */}
+          <div className="mt-4 grid grid-cols-2 gap-2.5">
+            {(marketRadar?.b3Futures?.data ?? []).length === 0 ? (
+              <div className="glass-soft col-span-2 px-3 py-2.5 text-center text-xs text-muted">
+                {loadingRadar ? 'Carregando futuros B3...' : 'Futuros B3 indisponíveis.'}
+              </div>
+            ) : (
+              (marketRadar?.b3Futures?.data ?? []).map((fut) => {
+                const positive = fut.changePercent >= 0;
+                return (
+                  <a
+                    key={fut.code}
+                    href={fut.actionUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="glass-soft group flex flex-col justify-between p-3 transition hover:border-emerald-400/35"
+                  >
+                    <div className="flex items-center justify-between gap-1">
+                      <span className="text-xs font-bold text-mint-50">{fut.code}</span>
+                      <ExternalLinkIcon className="h-3 w-3 text-muted transition group-hover:text-emerald-300" />
+                    </div>
+                    <p className="text-[10px] text-muted">{fut.name}</p>
+                    <div className="mt-1.5 flex items-baseline justify-between gap-1 tabular">
+                      <span className="text-sm font-bold text-mint-50">
+                        {fut.points.toLocaleString('pt-BR')}
+                      </span>
+                      <span
+                        className={cn(
+                          'text-[11px] font-semibold',
+                          positive ? 'text-emerald-300' : 'text-coral-400',
+                        )}
+                      >
+                        {formatSignedPercent(fut.changePercent)}
+                      </span>
+                    </div>
+                  </a>
+                );
+              })
+            )}
+          </div>
+
+          {/* Top 20 Ações da B3 */}
+          <div className="mt-4 border-t border-emerald-500/15 pt-3">
+            <div className="mb-2 flex items-center justify-between">
+              <h3 className="text-xs font-semibold uppercase tracking-wider text-muted">
+                Top 20 Ações (Volume)
+              </h3>
+              <span className="text-[10px] text-muted">TradingView</span>
+            </div>
+
+            <div className="max-h-[420px] divide-y divide-emerald-500/10 overflow-y-auto pr-1">
+              {(marketRadar?.b3TopStocks?.data ?? []).length === 0 ? (
+                <p className="py-4 text-center text-xs text-muted">
+                  {loadingRadar
+                    ? 'Carregando ações da B3...'
+                    : (marketRadar?.b3TopStocks?.error ?? 'Ações indisponíveis no momento.')}
+                </p>
+              ) : (
+                (marketRadar?.b3TopStocks?.data ?? []).map((stock) => {
+                  const positive = stock.changePercent >= 0;
+                  return (
+                    <div
+                      key={stock.ticker}
+                      className="flex items-center justify-between gap-2 py-2"
+                    >
+                      <div className="flex min-w-0 items-center gap-2">
+                        <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-md bg-white/[0.04] text-[10px] font-semibold text-muted tabular">
+                          {stock.rank}
+                        </span>
+                        <div className="min-w-0">
+                          <p className="text-xs font-bold text-mint-50">{stock.ticker}</p>
+                          <p className="truncate text-[10px] text-muted">{stock.name}</p>
+                        </div>
+                      </div>
+
+                      <div className="flex shrink-0 items-center gap-2.5">
+                        <div className="text-right tabular">
+                          <p className="text-xs font-semibold text-mint-50">
+                            {formatBrlNumber(stock.priceBrl)}
+                          </p>
+                          <p
+                            className={cn(
+                              'text-[10px] font-medium',
+                              positive ? 'text-emerald-300' : 'text-coral-400',
+                            )}
+                          >
+                            {formatSignedPercent(stock.changePercent)}
+                          </p>
+                        </div>
+
+                        <a
+                          href={stock.actionUrl}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="inline-flex items-center gap-0.5 rounded-lg border border-emerald-400/25 bg-emerald-500/10 px-2 py-1 text-[11px] font-semibold text-emerald-300 transition hover:bg-emerald-500/20"
+                        >
+                          Ver <ExternalLinkIcon className="h-2.5 w-2.5" />
+                        </a>
+                      </div>
+                    </div>
+                  );
+                })
+              )}
+            </div>
+          </div>
+        </Surface>
+
+        {/* Coluna Central: Radar de Ativos + Simulador Rápido */}
+        <div className="space-y-5 xl:col-span-4">
+          {/* Radar de Ativos: FIIs & Top 10 Criptomoedas */}
+          <Surface className="p-5">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h2 className="text-base font-semibold text-mint-50">Radar de Ativos</h2>
+            <p className="text-xs text-muted">
+              Cotações em BRL com acesso rápido para consulta e negociação
+            </p>
+          </div>
+
+          <div className="flex items-center gap-1 rounded-xl border border-emerald-500/15 bg-[#06100E] p-1">
+            <button
+              type="button"
+              onClick={() => setRadarTab('fiis')}
+              className={cn(
+                'rounded-lg px-3 py-1.5 text-xs font-semibold transition',
+                radarTab === 'fiis'
+                  ? 'bg-emerald-500/20 text-emerald-300'
+                  : 'text-muted hover:text-mint-100',
+              )}
+            >
+              Fundos Imobiliários
+            </button>
+            <button
+              type="button"
+              onClick={() => setRadarTab('crypto')}
+              className={cn(
+                'rounded-lg px-3 py-1.5 text-xs font-semibold transition',
+                radarTab === 'crypto'
+                  ? 'bg-emerald-500/20 text-emerald-300'
+                  : 'text-muted hover:text-mint-100',
+              )}
+            >
+              Top 10 Criptomoedas
+            </button>
+          </div>
+        </div>
+
+        <div className="mt-4 divide-y divide-emerald-500/10">
+          {radarTab === 'fiis' ? (
+            (marketRadar?.fiis.data ?? []).length === 0 ? (
+              <p className="py-4 text-xs text-muted">
+                {loadingRadar
+                  ? 'Carregando cotações de FIIs...'
+                  : (marketRadar?.fiis.error ?? 'Nenhum FII disponível no momento.')}
+              </p>
+            ) : (
+              (marketRadar?.fiis.data ?? []).map((fii) => {
+                const positive = fii.changePercent >= 0;
+                return (
+                  <div
+                    key={fii.ticker}
+                    className="flex flex-wrap items-center justify-between gap-3 py-2.5"
+                  >
+                    <div className="min-w-[140px]">
+                      <div className="flex items-center gap-2">
+                        <span className="text-sm font-bold text-mint-50">{fii.ticker}</span>
+                        <span className="badge border border-white/10 bg-white/[0.03] text-muted">
+                          {fii.segment}
+                        </span>
+                      </div>
+                      <p className="mt-0.5 text-[11px] text-emerald-300/90 tabular">
+                        DY est.: {formatPercent(fii.dividendYieldPercent)} a.a.
+                      </p>
+                    </div>
+
+                    <div className="flex items-center gap-4">
+                      <div className="text-right tabular">
+                        <p className="text-sm font-semibold text-mint-50">
+                          {formatBrlNumber(fii.priceBrl)}
+                        </p>
+                        <p
+                          className={cn(
+                            'text-[11px] font-medium',
+                            positive ? 'text-emerald-300' : 'text-coral-400',
+                          )}
+                        >
+                          {formatSignedPercent(fii.changePercent)}
+                        </p>
+                      </div>
+
+                      <a
+                        href={fii.buyUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex items-center gap-1 rounded-xl border border-emerald-400/30 bg-emerald-500/10 px-2.5 py-1.5 text-xs font-semibold text-emerald-300 transition hover:bg-emerald-500/20"
+                      >
+                        Comprar / Ver <ExternalLinkIcon className="h-3 w-3" />
+                      </a>
+                    </div>
+                  </div>
+                );
+              })
+            )
+          ) : (marketRadar?.crypto.data ?? []).length === 0 ? (
+            <p className="py-4 text-xs text-muted">
+              {loadingRadar
+                ? 'Carregando Top 10 criptomoedas...'
+                : (marketRadar?.crypto.error ?? 'Cotações de criptomoedas indisponíveis.')}
+            </p>
+          ) : (
+            (marketRadar?.crypto.data ?? []).map((coin) => {
+              const positive = coin.change24hPercent >= 0;
+              return (
+                <div
+                  key={`${coin.rank}-${coin.symbol}`}
+                  className="flex flex-wrap items-center justify-between gap-3 py-2.5"
+                >
+                  <div className="flex items-center gap-2.5 min-w-[150px]">
+                    <span className="flex h-6 w-6 items-center justify-center rounded-lg bg-white/[0.04] text-[11px] font-semibold text-muted tabular">
+                      #{coin.rank}
+                    </span>
+                    <div>
+                      <p className="text-sm font-bold text-mint-50">{coin.symbol}</p>
+                      <p className="text-[11px] text-muted">{coin.name}</p>
+                    </div>
+                  </div>
+
+                  <div className="flex items-center gap-4">
+                    <div className="text-right tabular">
+                      <p className="text-sm font-semibold text-mint-50">
+                        {formatBrlNumber(coin.priceBrl)}
+                      </p>
+                      <p
+                        className={cn(
+                          'text-[11px] font-medium',
+                          positive ? 'text-emerald-300' : 'text-coral-400',
+                        )}
+                      >
+                        {formatSignedPercent(coin.change24hPercent)} (24h)
+                      </p>
+                    </div>
+
+                    <a
+                      href={coin.buyUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center gap-1 rounded-xl border border-emerald-400/30 bg-emerald-500/10 px-2.5 py-1.5 text-xs font-semibold text-emerald-300 transition hover:bg-emerald-500/20"
+                    >
+                      Comprar / Ver <ExternalLinkIcon className="h-3 w-3" />
+                    </a>
+                  </div>
+                </div>
+              );
+            })
+          )}
+        </div>
+      </Surface>
+
+      {/* Simulador Rápido (CDB vs LCI/LCA vs Poupança) */}
+      <Surface className="p-5">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div className="flex items-center gap-2">
+            <span className="icon-halo flex h-8 w-8 items-center justify-center rounded-xl text-emerald-300">
+              <TrendingUpIcon className="h-4 w-4" />
+            </span>
+            <div>
+              <h2 className="text-base font-semibold text-mint-50">
+                Simulador Rápido: CDB vs LCI/LCA vs Poupança
+              </h2>
+              <p className="text-xs text-muted">
+                Cálculo determinístico com IR regressivo e ganho real acima do IPCA
+              </p>
+            </div>
+          </div>
+          <span className="badge border border-white/10 bg-white/[0.04] text-mint-200 tabular">
+            CDI base: {formatPercent(cdiAnnual)} a.a.
+          </span>
+        </div>
+
+        <div className="mt-5 grid grid-cols-1 gap-4 md:grid-cols-3">
+          <div>
+            <label htmlFor="sim-initial" className="field-label">
+              Aporte inicial
+            </label>
+            <MoneyInput
+              id="sim-initial"
+              value={simInitialCents}
+              onChange={setSimInitialCents}
+            />
+            <input
+              type="range"
+              aria-label="Slider de aporte inicial"
+              min={1000}
+              max={5000000}
+              step={5000}
+              value={Math.min(simInitialCents, 5000000)}
+              onChange={(e) => setSimInitialCents(Number(e.target.value))}
+              className="mt-2 w-full accent-emerald-400"
+            />
+          </div>
+
+          <div>
+            <label htmlFor="sim-monthly" className="field-label">
+              Aporte mensal (opcional)
+            </label>
+            <MoneyInput
+              id="sim-monthly"
+              value={simMonthlyCents}
+              onChange={setSimMonthlyCents}
+            />
+            <div className="mt-2 flex gap-1.5">
+              {[0, 20000, 50000, 100000].map((preset) => (
+                <button
+                  key={preset}
+                  type="button"
+                  onClick={() => setSimMonthlyCents(preset)}
+                  className={cn(
+                    'rounded-lg border px-2 py-1 text-[11px] tabular transition',
+                    simMonthlyCents === preset
+                      ? 'border-emerald-400/50 bg-emerald-500/15 text-emerald-300'
+                      : 'border-white/10 bg-white/[0.02] text-muted hover:text-mint-100',
+                  )}
+                >
+                  {preset === 0 ? 'Único' : formatBRL(preset)}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          <div>
+            <div className="flex items-center justify-between">
+              <label htmlFor="sim-months" className="field-label mb-0">
+                Prazo
+              </label>
+              <span className="text-sm font-semibold text-emerald-300 tabular">
+                {simMonths} {simMonths === 1 ? 'mês' : 'meses'}
+              </span>
+            </div>
+            <input
+              id="sim-months"
+              type="range"
+              min={1}
+              max={60}
+              value={simMonths}
+              onChange={(e) => setSimMonths(Number(e.target.value))}
+              className="mt-3 w-full accent-emerald-400"
+            />
+            <div className="mt-2 flex justify-between gap-2 text-[11px] text-muted">
+              <label className="flex items-center gap-1">
+                CDB %CDI:
+                <input
+                  type="number"
+                  min={80}
+                  max={150}
+                  value={cdbPct}
+                  onChange={(e) => setCdbPct(Math.max(50, Number(e.target.value) || 100))}
+                  className="w-14 rounded-lg border border-emerald-500/20 bg-[#06100E] px-1.5 py-0.5 text-right text-xs text-mint-50 tabular"
+                />
+              </label>
+              <label className="flex items-center gap-1">
+                LCI %CDI:
+                <input
+                  type="number"
+                  min={70}
+                  max={120}
+                  value={lciPct}
+                  onChange={(e) => setLciPct(Math.max(50, Number(e.target.value) || 90))}
+                  className="w-14 rounded-lg border border-emerald-500/20 bg-[#06100E] px-1.5 py-0.5 text-right text-xs text-mint-50 tabular"
+                />
+              </label>
+            </div>
+          </div>
+        </div>
+
+        {/* Cards comparativos */}
+        <div className="mt-5 grid grid-cols-1 gap-3 md:grid-cols-3">
+          {[
+            {
+              key: 'cdb',
+              title: `CDB ${cdbPct}% CDI`,
+              subtitle: `IR regressivo (${simulation.cdb.irRatePercent}%)`,
+              data: simulation.cdb,
+            },
+            {
+              key: 'lci',
+              title: `LCI / LCA ${lciPct}% CDI`,
+              subtitle: 'Isento de IR (0%)',
+              data: simulation.lci,
+            },
+            {
+              key: 'poupanca',
+              title: 'Poupança',
+              subtitle: `${formatPercent(poupancaMonthly)} a.m. · Isento`,
+              data: simulation.poupanca,
+            },
+          ].map((item) => {
+            const isBest = item.data.netFinalCents === simulation.bestNet;
+            return (
+              <div
+                key={item.key}
+                className={cn(
+                  'rounded-2xl border p-4 transition',
+                  isBest
+                    ? 'border-emerald-400/45 bg-emerald-500/[0.07] shadow-[0_0_24px_-12px_rgba(52,211,153,0.7)]'
+                    : 'border-emerald-500/10 bg-[#081411]/70',
+                )}
+              >
+                <div className="flex items-start justify-between gap-2">
+                  <div>
+                    <p className="text-sm font-semibold text-mint-50">{item.title}</p>
+                    <p className="text-[11px] text-muted">{item.subtitle}</p>
+                  </div>
+                  {isBest ? (
+                    <span className="badge border border-emerald-400/35 bg-emerald-500/15 text-emerald-300">
+                      Melhor líquido
+                    </span>
+                  ) : null}
+                </div>
+
+                <p className="mt-3 text-xl font-bold text-mint-50 tabular">
+                  {formatBRL(item.data.netFinalCents)}
+                </p>
+
+                <div className="mt-2 space-y-1 text-xs text-muted tabular">
+                  <div className="flex justify-between">
+                    <span>Lucro líquido</span>
+                    <span className="font-medium text-emerald-300">
+                      +{formatBRL(item.data.netProfitCents)}
+                    </span>
+                  </div>
+                  <div className="flex justify-between">
+                    <span>IR retido</span>
+                    <span className="text-coral-300">
+                      {item.data.irWithheldCents > 0
+                        ? `-${formatBRL(item.data.irWithheldCents)}`
+                        : 'R$ 0,00'}
+                    </span>
+                  </div>
+                  <div className="flex justify-between">
+                    <span>Ganho real vs IPCA</span>
+                    <span
+                      className={cn(
+                        'font-medium',
+                        item.data.realReturnVsIpcaPercent >= 0
+                          ? 'text-emerald-300'
+                          : 'text-coral-300',
+                      )}
+                    >
+                      {item.data.realReturnVsIpcaPercent >= 0 ? '+' : ''}
+                      {formatPercent(item.data.realReturnVsIpcaPercent)}
+                    </span>
+                  </div>
+                </div>
+              </div>
+            );
+          })}
+        </div>
+      </Surface>
+        </div>
+
+        {/* Coluna Direita: Consultor IA Multi-Agentes */}
+        <Surface className="p-5 xl:col-span-4">
+        <div className="flex items-center gap-2">
+          <span className="icon-halo flex h-8 w-8 items-center justify-center rounded-xl text-emerald-300">
+            <SparkIcon className="h-4 w-4" />
+          </span>
+          <div>
+            <h2 className="text-base font-semibold text-mint-50">
+              Consultor IA Multi-Agentes
+            </h2>
+            <p className="text-xs text-muted">
+              Pipeline sequencial: Organizador de Dívidas → Estrategista BCB/FIIs → Revisor de Adequação
+            </p>
+          </div>
+        </div>
+
+        <form onSubmit={(e) => void handleRunAdvisor(e)} className="mt-4 space-y-4">
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+            <div>
+              <label htmlFor="advise-amount" className="field-label">
+                Quanto deseja investir?
+              </label>
+              <MoneyInput
+                id="advise-amount"
+                value={adviseAmountCents}
+                onChange={setAdviseAmountCents}
+              />
+            </div>
+
+            <div>
+              <label htmlFor="advise-goal" className="field-label">
+                Objetivo
+              </label>
+              <select
+                id="advise-goal"
+                value={adviseGoal}
+                onChange={(e) => setAdviseGoal(e.target.value)}
+                className="input"
+              >
+                {GOAL_OPTIONS.map((option) => (
+                  <option key={option} value={option}>
+                    {option}
+                  </option>
+                ))}
+              </select>
+            </div>
+
+            <div>
+              <label htmlFor="advise-horizon" className="field-label">
+                Prazo (meses)
+              </label>
+              <input
+                id="advise-horizon"
+                type="number"
+                min={1}
+                max={360}
+                value={adviseHorizon}
+                onChange={(e) => setAdviseHorizon(Math.max(1, Number(e.target.value) || 1))}
+                className="input tabular"
+              />
+            </div>
+          </div>
+
+          <div>
+            <label htmlFor="advise-question" className="field-label">
+              Pergunta ou contexto adicional (opcional)
+            </label>
+            <textarea
+              id="advise-question"
+              rows={2}
+              value={adviseQuestion}
+              onChange={(e) => setAdviseQuestion(e.target.value)}
+              placeholder="Ex.: Vale a pena investir agora ou devo priorizar as faturas dos cartões?"
+              className="input resize-none"
+            />
+          </div>
+
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <Button type="submit" disabled={advising}>
+              <SparkIcon className="h-4 w-4" />
+              {advising ? 'Consultando agentes...' : 'Analisar com 3 Agentes'}
+            </Button>
+
+            {advising ? (
+              <div className="flex flex-wrap items-center gap-2 text-xs">
+                {AGENT_STEPS.map((step, index) => {
+                  const done = index < activeAgentStep;
+                  const current = index === activeAgentStep;
+                  return (
+                    <span
+                      key={step}
+                      className={cn(
+                        'badge border transition',
+                        done
+                          ? 'border-emerald-400/40 bg-emerald-500/15 text-emerald-300'
+                          : current
+                            ? 'border-gold-400/40 bg-gold-400/10 text-gold-300 animate-pulse'
+                            : 'border-white/10 bg-white/[0.02] text-muted',
+                      )}
+                    >
+                      {done ? <CheckIcon className="h-3 w-3" /> : null}
+                      {step}
+                    </span>
+                  );
+                })}
+              </div>
+            ) : null}
+          </div>
+        </form>
+
+        {/* Parecer e Alertas */}
+        {insight ? (
+          <div className="mt-6 space-y-4 border-t border-emerald-500/15 pt-5">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div className="flex flex-wrap items-center gap-2">
+                {insight.vetoedVolatile ? (
+                  <span className="badge border border-coral-400/40 bg-coral-500/15 text-coral-300">
+                    <ShieldAlertIcon className="h-3 w-3" />
+                    Ativos voláteis vetados pelo Revisor
+                  </span>
+                ) : (
+                  <span className="badge border border-emerald-400/40 bg-emerald-500/15 text-emerald-300">
+                    <CheckIcon className="h-3 w-3" />
+                    Adequação aprovada
+                  </span>
+                )}
+                <span className="badge border border-white/10 bg-white/[0.04] text-muted tabular">
+                  Aporte seguro: {formatBRL(insight.safeAmountCents)}
+                </span>
+              </div>
+
+              <span className="text-[11px] text-muted">
+                Modelo: {insight.modelUsed}
+              </span>
+            </div>
+
+            {insight.debtAlerts.length > 0 ? (
+              <div className="space-y-2 rounded-2xl border border-gold-400/25 bg-gold-400/[0.06] p-3.5">
+                <p className="flex items-center gap-1.5 text-xs font-semibold text-gold-300">
+                  <ShieldAlertIcon className="h-4 w-4" />
+                  Alertas de Organização de Dívidas &amp; Fluxo
+                </p>
+                <ul className="space-y-1 text-xs text-mint-100/90">
+                  {insight.debtAlerts.map((alert) => (
+                    <li key={alert}>• {alert}</li>
+                  ))}
+                </ul>
+              </div>
+            ) : null}
+
+            {/* Tabs dos 3 Agentes */}
+            <div className="flex flex-wrap gap-1.5">
+              {[
+                { id: 'review' as const, label: '3. Parecer Final (Revisor)' },
+                { id: 'agent1' as const, label: '1. Dívidas & Fluxo' },
+                { id: 'agent2' as const, label: '2. Estrategista BCB/FIIs' },
+              ].map((tab) => (
+                <button
+                  key={tab.id}
+                  type="button"
+                  onClick={() => setActiveAgentTab(tab.id)}
+                  className={cn(
+                    'rounded-xl px-3 py-1.5 text-xs font-medium transition',
+                    activeAgentTab === tab.id
+                      ? 'bg-emerald-500/20 text-emerald-300 ring-1 ring-emerald-400/40'
+                      : 'bg-white/[0.03] text-muted hover:text-mint-100',
+                  )}
+                >
+                  {tab.label}
+                </button>
+              ))}
+            </div>
+
+            <div className="rounded-2xl border border-emerald-500/15 bg-[#06100E]/90 p-4 text-sm leading-relaxed text-mint-100 whitespace-pre-line">
+              {activeAgentTab === 'review'
+                ? insight.agent3Review
+                : activeAgentTab === 'agent1'
+                  ? insight.agent1Diagnosis
+                  : insight.agent2Strategy}
+            </div>
+          </div>
+        ) : null}
+      </Surface>
+      </div>
+    </div>
+  );
+}

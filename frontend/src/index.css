@@ -1,0 +1,188 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    color-scheme: dark;
+  }
+
+  html,
+  body,
+  #root {
+    height: 100%;
+  }
+
+  html {
+    background-color: #050e0c;
+  }
+
+  body {
+    @apply bg-midnight font-sans text-mint-50 antialiased;
+    /* Floresta profunda com brilho radial de esmeralda no topo. */
+    background-image:
+      radial-gradient(circle at 50% -10%, rgba(16, 185, 129, 0.16), transparent 65%),
+      radial-gradient(circle at 90% 110%, rgba(52, 211, 153, 0.05), transparent 60%);
+    background-attachment: fixed;
+    background-repeat: no-repeat;
+    /* Respeita notch/área segura em modo standalone no celular. */
+    padding-top: env(safe-area-inset-top);
+    overscroll-behavior-y: none;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  /* Evita zoom automático do iOS em inputs focados. */
+  input,
+  select,
+  textarea,
+  button {
+    font-size: 16px;
+  }
+
+  ::selection {
+    @apply bg-emerald-400/30 text-mint-50;
+  }
+
+  ::-webkit-scrollbar {
+    width: 6px;
+    height: 6px;
+  }
+
+  ::-webkit-scrollbar-thumb {
+    @apply rounded-full bg-emerald-500/20;
+  }
+}
+
+@layer components {
+  /* Superfície translúcida padrão do tema. */
+  .glass {
+    @apply rounded-2xl border border-emerald-400/15 bg-[#0B1916]/65 shadow-[0_12px_36px_rgba(0,0,0,0.45)] backdrop-blur-xl;
+  }
+
+  .glass-soft {
+    @apply rounded-2xl border border-emerald-400/10 bg-[#081411]/65 backdrop-blur-lg;
+  }
+
+  .input {
+    @apply w-full rounded-xl border border-emerald-500/20 bg-[#06100E] px-3.5 py-3 text-sm text-mint-50 outline-none transition placeholder:text-[#4F6F65] focus:border-emerald-400/50 focus:ring-2 focus:ring-emerald-400/40;
+  }
+
+  .field-label {
+    @apply mb-1.5 block text-xs font-medium text-muted;
+  }
+
+  .badge {
+    @apply inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[10px] font-medium;
+  }
+
+  .icon-halo {
+    @apply border border-emerald-400/30 bg-emerald-500/10 shadow-[0_0_32px_-10px_rgba(52,211,153,0.75)];
+  }
+}
+
+@layer utilities {
+  .tabular {
+    font-variant-numeric: tabular-nums;
+  }
+
+  .scrollbar-none {
+    scrollbar-width: none;
+  }
+
+  .scrollbar-none::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+@keyframes sheet-in {
+  from {
+    opacity: 0;
+    transform: translateY(18px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes toast-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes shake {
+  10%,
+  90% {
+    transform: translateX(-2px);
+  }
+  20%,
+  80% {
+    transform: translateX(3px);
+  }
+  30%,
+  50%,
+  70% {
+    transform: translateX(-5px);
+  }
+  40%,
+  60% {
+    transform: translateX(5px);
+  }
+}
+
+@keyframes halo {
+  0%,
+  100% {
+    opacity: 0.55;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.9;
+    transform: scale(1.04);
+  }
+}
+
+.animate-sheet-in {
+  animation: sheet-in 0.26s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.animate-fade-in {
+  animation: fade-in 0.2s ease-out;
+}
+
+.animate-toast-in {
+  animation: toast-in 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.animate-shake {
+  animation: shake 0.45s ease-in-out;
+}
+
+.animate-halo {
+  animation: halo 5s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-sheet-in,
+  .animate-fade-in,
+  .animate-toast-in,
+  .animate-shake,
+  .animate-halo {
+    animation: none;
+  }
+}

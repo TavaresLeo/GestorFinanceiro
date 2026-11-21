@@ -1,0 +1,28 @@
+node_modules/
+dist/
+build/
+coverage/
+
+# Segredos locais (o PIN fica apenas na sua máquina)
+.env
+.env.local
+.env.*.local
+
+# Banco de dados local e backups
+*.sqlite
+*.sqlite-wal
+*.sqlite-shm
+*.db
+*.db-wal
+*.db-shm
+backups/
+backend/data/
+backend/backups/
+
+# Logs e artefatos
+*.log
+npm-debug.log*
+.DS_Store
+.vscode/*
+!.vscode/extensions.json
+.idea/
