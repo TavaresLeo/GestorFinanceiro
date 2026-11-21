@@ -13,7 +13,12 @@ import {
 import { getMonthlyReport } from '../modules/reports/services/reports.service.js';
 import { currentMonth } from '../shared/dates.js';
 import { getBcbIndicators, type MarketIndicators } from './bcb.service.js';
-import { getMarketRadar, type MarketRadarResponse } from './market-radar.service.js';
+import {
+  fetchQuarterlyTrendSummary,
+  getMarketRadar,
+  type MarketRadarResponse,
+  type QuarterlyTrendSummary,
+} from './market-radar.service.js';
 
 export type AdviseInput = {
   amountCents: number;
@@ -40,6 +45,7 @@ export type AdvisorInsight = {
   horizonMonths: number;
   question: string | null;
   agent1Diagnosis: string;
+  agentTrend3m: string;
   agent2Strategy: string;
   agent3Review: string;
   debtAlerts: string[];
@@ -50,6 +56,7 @@ export type AdvisorInsight = {
   createdAt: string;
   cashflow?: CashflowSnapshot;
   indicators?: MarketIndicators;
+  quarterlyTrend?: QuarterlyTrendSummary | null;
   simulations?: {
     cdb100: FixedIncomeResult;
     lci90: FixedIncomeResult;
@@ -65,6 +72,7 @@ type InsightRow = {
   horizon_months: number;
   question: string | null;
   agent1_diagnosis: string;
+  agent_trend_3m?: string;
   agent2_strategy: string;
   agent3_review: string;
   debt_alerts_json: string;
@@ -275,6 +283,12 @@ function buildMarketRadarSummary(radar: MarketRadarResponse | null): Record<stri
       priceBrl: s.priceBrl,
       changePercent: s.changePercent,
     })),
+    usTopStocks: radar.usTopStocks.data.slice(0, 5).map((s) => ({
+      ticker: s.ticker,
+      exchange: s.exchange,
+      priceUsd: s.priceUsd,
+      changePercent: s.changePercent,
+    })),
   };
 }
 
@@ -339,11 +353,25 @@ function buildFallbackAgent3(
   ].join('\n');
 }
 
+function buildFallbackTrend3m(trend: QuarterlyTrendSummary | null): string {
+  if (!trend || trend.items.length === 0) {
+    return 'Cenário Trimestral (3M): histórico de 90 dias indisponível no momento; priorize alocação conservadora baseada na taxa Selic/CDI.';
+  }
+  const summary = trend.items
+    .map((item) => {
+      const sign = item.change3mPercent > 0 ? '+' : '';
+      return `${item.label} (${item.category}): ${sign}${item.change3mPercent.toFixed(2)}%`;
+    })
+    .join(' | ');
+  return `Cenário Trimestral (últimos 90 dias): ${summary}.`;
+}
+
 /**
- * Orquestra o pipeline sequencial de 3 agentes especializados:
+ * Orquestra o pipeline sequencial de 4 agentes especializados:
  * 1) Organizador de Dívidas & Fluxo (SQLite)
- * 2) Estrategista de Investimentos (BCB + FIIs + investment-math)
- * 3) Revisor / Auditor de Adequação (veto automático a risco excessivo)
+ * 2) Analista de Mercado — Tendência 3M (Bolsas BR/EUA, FIIs e Cripto)
+ * 3) Estrategista de Alocação (BCB + Market Radar + investment-math)
+ * 4) Revisor / Auditor de Adequação (veto automático a risco excessivo)
  */
 export async function adviseInvestments(db: Db, input: AdviseInput): Promise<AdvisorInsight> {
   const env = getEnv();
@@ -354,10 +382,11 @@ export async function adviseInvestments(db: Db, input: AdviseInput): Promise<Adv
     input.horizonMonths,
   );
 
-  const [indicators, fiiLookup, marketRadar] = await Promise.all([
+  const [indicators, fiiLookup, marketRadar, quarterlyTrend] = await Promise.all([
     getBcbIndicators(db),
     fetchFiiQuotes(['MXRF11', 'HGLG11', 'KNRI11']),
     getMarketRadar(db).catch(() => null),
+    fetchQuarterlyTrendSummary(db).catch(() => null),
   ]);
 
   const marketRadarSummary = buildMarketRadarSummary(marketRadar);
@@ -397,6 +426,7 @@ export async function adviseInvestments(db: Db, input: AdviseInput): Promise<Adv
 
   let usedLlm = false;
   let agent1Diagnosis = '';
+  let agentTrend3m = '';
   let agent2Strategy = '';
   let agent3Review = '';
 
@@ -417,10 +447,22 @@ export async function adviseInvestments(db: Db, input: AdviseInput): Promise<Adv
 
       if (a1) {
         agent1Diagnosis = a1;
+
+        const aTrend = await callChatCompletion(
+          'Você é o Agente 2 (Analista de Mercado — Tendência 3 Meses). Diagnostique de forma objetiva o ciclo dos últimos 90 dias de Ações BR (Ibovespa), Ações EUA (S&P 500/Nasdaq), FIIs e Cripto (Bitcoin) com base nos números fornecidos. Máximo 5 linhas em português.',
+          JSON.stringify({
+            quarterlyTrend: quarterlyTrend?.items ?? [],
+            horizonMonths: input.horizonMonths,
+            goal: input.goal,
+          }),
+        );
+        agentTrend3m = aTrend ?? buildFallbackTrend3m(quarterlyTrend);
+
         const a2 = await callChatCompletion(
-          'Você é o Agente 2 (Estrategista de Investimentos). Com base no diagnóstico do Agente 1, nos indicadores oficiais do BCB e nos cálculos determinísticos fornecidos, compare até 3 alternativas objetivas (CDB 100% CDI, LCI/LCA isenta, e FIIs se houver cotação). Use exatamente os valores calculados, sem inventar números. Máximo 8 linhas.',
+          'Você é o Agente 3 (Estrategista de Alocação). Com base no diagnóstico do Agente 1, na leitura de tendência 3M do Agente 2, nos indicadores oficiais do BCB e nos cálculos determinísticos fornecidos, compare até 3 alternativas objetivas (CDB 100% CDI, LCI/LCA isenta, Tesouro Selic e FIIs). Use exatamente os valores calculados, sem inventar números. Máximo 8 linhas.',
           JSON.stringify({
             agent1Diagnosis,
+            agentTrend3m,
             goal: input.goal,
             horizonMonths: input.horizonMonths,
             amountBrl: formatBrl(input.amountCents),
@@ -439,9 +481,10 @@ export async function adviseInvestments(db: Db, input: AdviseInput): Promise<Adv
         if (a2) {
           agent2Strategy = a2;
           const a3 = await callChatCompletion(
-            'Você é o Agente 3 (Revisor / Auditor de Adequação). Cruze a proposta do Agente 2 com o diagnóstico do Agente 1. Se vetoedVolatile=true, vete explicitamente FIIs/ativos voláteis e ajuste a recomendação para liquidez diária ou quitação de dívidas. Entregue um parecer final claro, direto e acionável em português (máximo 7 linhas).',
+            'Você é o Agente 4 (Revisor / Auditor de Adequação). Cruze a proposta do Estrategista com o diagnóstico de dívidas (Agente 1) e a tendência de 3 meses (Agente 2). Se vetoedVolatile=true, vete explicitamente FIIs/ativos voláteis e ajuste a recomendação para liquidez diária ou quitação de dívidas. Entregue um parecer final claro, direto e acionável em português (máximo 7 linhas).',
             JSON.stringify({
               agent1Diagnosis,
+              agentTrend3m,
               agent2Strategy,
               vetoedVolatile,
               safeAmountBrl: formatBrl(safeAmountCents),
@@ -463,6 +506,7 @@ export async function adviseInvestments(db: Db, input: AdviseInput): Promise<Adv
 
   if (!usedLlm) {
     agent1Diagnosis = buildFallbackAgent1(cashflow, debtAlerts, safeAmountCents);
+    agentTrend3m = buildFallbackTrend3m(quarterlyTrend);
     agent2Strategy = buildFallbackAgent2(
       input,
       indicators,
@@ -482,9 +526,9 @@ export async function adviseInvestments(db: Db, input: AdviseInput): Promise<Adv
     .prepare(
       `INSERT INTO advisor_insights (
         amount_cents, goal, horizon_months, question,
-        agent1_diagnosis, agent2_strategy, agent3_review,
+        agent1_diagnosis, agent_trend_3m, agent2_strategy, agent3_review,
         debt_alerts_json, vetoed_volatile, safe_amount_cents, model_used
-      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
     )
     .run(
       input.amountCents,
@@ -492,6 +536,7 @@ export async function adviseInvestments(db: Db, input: AdviseInput): Promise<Adv
       input.horizonMonths,
       input.question ?? null,
       agent1Diagnosis,
+      agentTrend3m,
       agent2Strategy,
       agent3Review,
       JSON.stringify(debtAlerts),
@@ -511,6 +556,7 @@ export async function adviseInvestments(db: Db, input: AdviseInput): Promise<Adv
     horizonMonths: inserted.horizon_months,
     question: inserted.question,
     agent1Diagnosis: inserted.agent1_diagnosis,
+    agentTrend3m: inserted.agent_trend_3m ?? agentTrend3m,
     agent2Strategy: inserted.agent2_strategy,
     agent3Review: inserted.agent3_review,
     debtAlerts,
@@ -521,6 +567,7 @@ export async function adviseInvestments(db: Db, input: AdviseInput): Promise<Adv
     createdAt: inserted.created_at,
     cashflow,
     indicators,
+    quarterlyTrend,
     simulations: {
       cdb100,
       lci90,
@@ -554,6 +601,7 @@ export function getLatestAdvisorInsight(db: Db): AdvisorInsight | null {
     horizonMonths: row.horizon_months,
     question: row.question,
     agent1Diagnosis: row.agent1_diagnosis,
+    agentTrend3m: row.agent_trend_3m ?? '',
     agent2Strategy: row.agent2_strategy,
     agent3Review: row.agent3_review,
     debtAlerts,

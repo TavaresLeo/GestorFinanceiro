@@ -8,8 +8,8 @@ type Tone = { bar: string; text: string; pill: string; label: string };
 const TONES: Record<BudgetStatus, Tone> = {
   ok: {
     bar: 'bg-gradient-to-r from-emerald-600 via-emerald-500 to-emerald-300',
-    text: 'text-emerald-300',
-    pill: 'border border-emerald-500/20 bg-emerald-500/10 text-emerald-300',
+    text: 'text-[#FDE68A]',
+    pill: 'border border-[#D4AF37]/20 bg-[#D4AF37]/10 text-[#FDE68A]',
     label: 'Dentro do teto',
   },
   warning: {
@@ -79,7 +79,7 @@ export function BudgetProgressList({
                   onClick={() => onEdit(item)}
                   disabled={busyId === item.id}
                   aria-label={`Editar meta de ${item.category}`}
-                  className="rounded-xl p-2 text-muted transition hover:bg-emerald-500/10 hover:text-mint-100 disabled:opacity-50"
+                  className="rounded-xl p-2 text-muted transition hover:bg-[#D4AF37]/10 hover:text-mint-100 disabled:opacity-50"
                 >
                   <PencilIcon className="h-4 w-4" />
                 </button>

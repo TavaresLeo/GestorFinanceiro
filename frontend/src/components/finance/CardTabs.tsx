@@ -29,8 +29,8 @@ export function CardTabs({ cards, selectedId, onSelect, onNewCard }: CardTabsPro
             className={cn(
               'flex shrink-0 items-center gap-2 rounded-full border px-4 py-2 text-xs font-semibold tracking-tight transition duration-200',
               active
-                ? 'border-emerald-400/40 bg-emerald-500/15 text-mint-50 shadow-[0_0_26px_-12px_rgba(52,211,153,0.9)]'
-                : 'border-emerald-500/10 bg-white/[0.02] text-muted hover:border-emerald-500/25 hover:text-mint-100',
+                ? 'border-[#D4AF37]/40 bg-[#D4AF37]/15 text-mint-50 shadow-[0_0_26px_-12px_rgba(212,175,55,0.9)]'
+                : 'border-[#D4AF37]/10 bg-white/[0.02] text-muted hover:border-[#D4AF37]/25 hover:text-mint-100',
             )}
           >
             <span
@@ -46,7 +46,7 @@ export function CardTabs({ cards, selectedId, onSelect, onNewCard }: CardTabsPro
       <button
         type="button"
         onClick={onNewCard}
-        className="flex shrink-0 items-center gap-1.5 rounded-full border border-dashed border-emerald-500/25 px-4 py-2 text-xs font-semibold text-muted transition hover:border-emerald-400/50 hover:bg-emerald-500/5 hover:text-emerald-300"
+        className="flex shrink-0 items-center gap-1.5 rounded-full border border-dashed border-[#D4AF37]/25 px-4 py-2 text-xs font-semibold text-muted transition hover:border-[#D4AF37]/50 hover:bg-[#D4AF37]/5 hover:text-[#FDE68A]"
       >
         <PlusIcon className="h-3.5 w-3.5" />
         Novo cartão

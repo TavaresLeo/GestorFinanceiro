@@ -281,6 +281,15 @@ export interface FiiProjection {
   projectedTotalDividendsCents: number;
 }
 
+export interface ComparisonSeriesPoint {
+  month: number;
+  cdbCents: number;
+  lciLcaCents: number;
+  tesouroSelicCents: number;
+  poupancaCents: number;
+  fiiBasketCents: number;
+}
+
 export interface SimulationResponse {
   input: {
     initialCents: number;
@@ -299,10 +308,28 @@ export interface SimulationResponse {
   results: {
     cdb: FixedIncomeResult;
     lciLca: FixedIncomeResult;
+    tesouroSelic: FixedIncomeResult;
     poupanca: FixedIncomeResult;
+    fiiBasket: FixedIncomeResult;
+    fiiAvgDyPercent: number;
+    series: ComparisonSeriesPoint[];
     fiis: FiiProjection[];
     fiiNote: string | null;
   };
+}
+
+export interface QuarterlyTrendItem {
+  symbol: string;
+  label: string;
+  category: 'Ações BR' | 'Ações EUA' | 'Cripto' | 'FIIs';
+  change3mPercent: number;
+}
+
+export interface QuarterlyTrendSummary {
+  updatedAt: string;
+  fromCache: boolean;
+  stale: boolean;
+  items: QuarterlyTrendItem[];
 }
 
 export interface AdvisorInsight {
@@ -312,6 +339,7 @@ export interface AdvisorInsight {
   horizonMonths: number;
   question: string | null;
   agent1Diagnosis: string;
+  agentTrend3m: string;
   agent2Strategy: string;
   agent3Review: string;
   debtAlerts: string[];
@@ -320,6 +348,7 @@ export interface AdvisorInsight {
   modelUsed: string;
   usedLlm: boolean;
   createdAt: string;
+  quarterlyTrend?: QuarterlyTrendSummary | null;
   simulations?: {
     cdb100: FixedIncomeResult;
     lci90: FixedIncomeResult;
@@ -400,6 +429,19 @@ export interface B3StockQuote {
   actionUrl: string;
 }
 
+export interface UsStockQuote {
+  rank: number;
+  ticker: string;
+  name: string;
+  exchange: 'NASDAQ' | 'NYSE';
+  indexTag: 'Nasdaq / S&P 500' | 'S&P 500';
+  priceUsd: number;
+  changePercent: number;
+  volume: number;
+  financialVolumeUsd: number;
+  actionUrl: string;
+}
+
 export interface RadarSection<T> {
   data: T;
   updatedAt: string;
@@ -417,4 +459,5 @@ export interface MarketRadarResponse {
   fiis: RadarSection<FiiRadarItem[]>;
   b3Futures: RadarSection<B3FutureQuote[]>;
   b3TopStocks: RadarSection<B3StockQuote[]>;
+  usTopStocks: RadarSection<UsStockQuote[]>;
 }

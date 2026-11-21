@@ -24,7 +24,7 @@ export function FlowFilterTabs({
     <div
       role="tablist"
       aria-label="Filtrar lançamentos"
-      className="flex gap-1 rounded-full border border-emerald-500/10 bg-white/[0.02] p-1 backdrop-blur"
+      className="flex gap-1 rounded-full border border-[#D4AF37]/10 bg-white/[0.02] p-1 backdrop-blur"
     >
       {OPTIONS.map((option) => {
         const active = value === option.value;
@@ -41,7 +41,7 @@ export function FlowFilterTabs({
             className={cn(
               'flex flex-1 items-center justify-center gap-1.5 rounded-full px-3 py-2 text-xs font-semibold tracking-tight transition duration-200',
               active
-                ? 'bg-emerald-500/15 text-emerald-300 shadow-[inset_0_0_0_1px_rgba(52,211,153,0.2)]'
+                ? 'bg-[#D4AF37]/15 text-[#FDE68A] shadow-[inset_0_0_0_1px_rgba(212,175,55,0.2)]'
                 : 'text-muted hover:text-mint-100',
             )}
           >
@@ -50,7 +50,7 @@ export function FlowFilterTabs({
               <span
                 className={cn(
                   'tabular rounded-full px-1.5 py-0.5 text-[10px] font-medium',
-                  active ? 'bg-emerald-500/20 text-emerald-200' : 'bg-white/[0.04] text-muted/80',
+                  active ? 'bg-[#D4AF37]/20 text-emerald-200' : 'bg-white/[0.04] text-muted/80',
                 )}
               >
                 {count}

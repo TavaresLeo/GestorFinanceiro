@@ -19,7 +19,7 @@ function Root() {
     return (
       <div className="flex min-h-full items-center justify-center">
         <div className="flex flex-col items-center gap-4">
-          <span className="h-9 w-9 animate-spin rounded-full border border-emerald-500/20 border-t-emerald-400" />
+          <span className="h-9 w-9 animate-spin rounded-full border border-[#D4AF37]/20 border-t-[#D4AF37]" />
           <p className="text-[11px] uppercase tracking-[0.22em] text-muted">Verificando sessão</p>
         </div>
       </div>

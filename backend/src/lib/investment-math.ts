@@ -171,6 +171,149 @@ export function simulatePoupanca(params: {
   });
 }
 
+/** Simula Tesouro Selic (Selic + spread adicional, com IR regressivo). */
+export function simulateTesouroSelic(params: {
+  initialCents: number;
+  monthlyCents?: number;
+  months: number;
+  selicAnnualPercent: number;
+  additionalRatePercent?: number;
+  ipca12mPercent: number;
+}): FixedIncomeResult {
+  const annualRatePercent = params.selicAnnualPercent + (params.additionalRatePercent ?? 0.05);
+  return simulateFixedIncome({
+    initialCents: params.initialCents,
+    monthlyCents: params.monthlyCents,
+    months: params.months,
+    annualRatePercent,
+    ipca12mPercent: params.ipca12mPercent,
+    applyRegressiveIr: true,
+  });
+}
+
+/** Simula Cesta de FIIs com reinvestimento mensal de dividendos isentos de IR. */
+export function simulateFiiBasket(params: {
+  initialCents: number;
+  monthlyCents?: number;
+  months: number;
+  avgDividendYieldPercent: number;
+  ipca12mPercent: number;
+}): FixedIncomeResult {
+  const monthlyRate = params.avgDividendYieldPercent / 100 / 12;
+  const annualRatePercent = (Math.pow(1 + monthlyRate, 12) - 1) * 100;
+  return simulateFixedIncome({
+    initialCents: params.initialCents,
+    monthlyCents: params.monthlyCents,
+    months: params.months,
+    annualRatePercent,
+    ipca12mPercent: params.ipca12mPercent,
+    applyRegressiveIr: false,
+  });
+}
+
+export type ComparisonSeriesPoint = {
+  month: number;
+  cdbCents: number;
+  lciLcaCents: number;
+  tesouroSelicCents: number;
+  poupancaCents: number;
+  fiiBasketCents: number;
+};
+
+/** Gera série mensal resumida (valores líquidos em centavos) para gráfico comparativo SVG. */
+export function buildComparisonSeries(params: {
+  initialCents: number;
+  monthlyCents?: number;
+  months: number;
+  cdiAnnualPercent: number;
+  cdbPercentOfCdi?: number;
+  lciPercentOfCdi?: number;
+  selicAnnualPercent: number;
+  tesouroSpreadPercent?: number;
+  poupancaMonthlyPercent: number;
+  fiiDyPercent: number;
+}): ComparisonSeriesPoint[] {
+  const initialCents = Math.max(0, Math.round(params.initialCents));
+  const monthlyCents = Math.max(0, Math.round(params.monthlyCents ?? 0));
+  const months = Math.max(1, Math.round(params.months));
+
+  const cdbRate = (params.cdiAnnualPercent * (params.cdbPercentOfCdi ?? 100)) / 100;
+  const lciRate = (params.cdiAnnualPercent * (params.lciPercentOfCdi ?? 90)) / 100;
+  const tesouroRate = params.selicAnnualPercent + (params.tesouroSpreadPercent ?? 0.05);
+  const poupancaAnnual = (Math.pow(1 + params.poupancaMonthlyPercent / 100, 12) - 1) * 100;
+  const fiiAnnual = (Math.pow(1 + params.fiiDyPercent / 100 / 12, 12) - 1) * 100;
+
+  const step = months <= 12 ? 1 : Math.ceil(months / 12);
+  const sampleMonths: number[] = [0];
+  for (let m = step; m < months; m += step) {
+    sampleMonths.push(m);
+  }
+  sampleMonths.push(months);
+
+  return sampleMonths.map((m) => {
+    if (m === 0) {
+      return {
+        month: 0,
+        cdbCents: initialCents,
+        lciLcaCents: initialCents,
+        tesouroSelicCents: initialCents,
+        poupancaCents: initialCents,
+        fiiBasketCents: initialCents,
+      };
+    }
+
+    const cdb = simulateFixedIncome({
+      initialCents,
+      monthlyCents,
+      months: m,
+      annualRatePercent: cdbRate,
+      ipca12mPercent: 0,
+      applyRegressiveIr: true,
+    });
+    const lci = simulateFixedIncome({
+      initialCents,
+      monthlyCents,
+      months: m,
+      annualRatePercent: lciRate,
+      ipca12mPercent: 0,
+      applyRegressiveIr: false,
+    });
+    const tesouro = simulateFixedIncome({
+      initialCents,
+      monthlyCents,
+      months: m,
+      annualRatePercent: tesouroRate,
+      ipca12mPercent: 0,
+      applyRegressiveIr: true,
+    });
+    const poupanca = simulateFixedIncome({
+      initialCents,
+      monthlyCents,
+      months: m,
+      annualRatePercent: poupancaAnnual,
+      ipca12mPercent: 0,
+      applyRegressiveIr: false,
+    });
+    const fii = simulateFixedIncome({
+      initialCents,
+      monthlyCents,
+      months: m,
+      annualRatePercent: fiiAnnual,
+      ipca12mPercent: 0,
+      applyRegressiveIr: false,
+    });
+
+    return {
+      month: m,
+      cdbCents: cdb.netFinalCents,
+      lciLcaCents: lci.netFinalCents,
+      tesouroSelicCents: tesouro.netFinalCents,
+      poupancaCents: poupanca.netFinalCents,
+      fiiBasketCents: fii.netFinalCents,
+    };
+  });
+}
+
 /** Projeta renda passiva mensal de um FII a partir do preço da cota e Dividend Yield anual. */
 export function projectFiiIncome(params: {
   ticker: string;

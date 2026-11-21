@@ -208,7 +208,7 @@ export function CardsPage() {
 
       {cardList.length === 0 && !cards.loading ? (
         <Surface className="px-6 py-12 text-center">
-          <span className="icon-halo mx-auto flex h-12 w-12 items-center justify-center rounded-2xl text-emerald-300">
+          <span className="icon-halo mx-auto flex h-12 w-12 items-center justify-center rounded-2xl text-[#FDE68A]">
             <PlusIcon className="h-5 w-5" />
           </span>
           <p className="mt-4 text-sm font-semibold text-mint-50">Nenhum cartão cadastrado.</p>
@@ -249,7 +249,7 @@ export function CardsPage() {
           </div>
 
           <Surface className="overflow-hidden xl:col-span-7">
-            <div className="flex items-baseline justify-between gap-3 border-b border-emerald-500/[0.08] px-4 py-3">
+            <div className="flex items-baseline justify-between gap-3 border-b border-[#D4AF37]/[0.08] px-4 py-3">
               <div>
                 <h2 className="text-sm font-semibold tracking-tight text-mint-50">
                   Itens da fatura

@@ -58,7 +58,7 @@ export function EvolutionChart({ series }: { series: EvolutionPoint[] }) {
     <div>
       <div className="mb-3 flex items-center gap-4 text-[10px] uppercase tracking-wide text-muted">
         <span className="flex items-center gap-1.5">
-          <span className="h-2 w-2 rounded-full bg-gradient-to-b from-emerald-300 to-emerald-500 shadow-[0_0_8px_rgba(52,211,153,0.7)]" />
+          <span className="h-2 w-2 rounded-full bg-gradient-to-b from-emerald-300 to-emerald-500 shadow-[0_0_8px_rgba(212,175,55,0.7)]" />
           Entradas
         </span>
         <span className="flex items-center gap-1.5">
@@ -76,7 +76,7 @@ export function EvolutionChart({ series }: { series: EvolutionPoint[] }) {
         <defs>
           <linearGradient id="evolution-income" x1="0" y1="0" x2="0" y2="1">
             <stop offset="0%" stopColor="#6EE7B7" />
-            <stop offset="100%" stopColor="#10B981" stopOpacity="0.7" />
+            <stop offset="100%" stopColor="#C59B27" stopOpacity="0.7" />
           </linearGradient>
           <linearGradient id="evolution-expense" x1="0" y1="0" x2="0" y2="1">
             <stop offset="0%" stopColor="#FB7185" />
@@ -94,7 +94,7 @@ export function EvolutionChart({ series }: { series: EvolutionPoint[] }) {
               x2={WIDTH - PADDING_X}
               y1={y}
               y2={y}
-              stroke="rgba(52, 211, 153, 0.08)"
+              stroke="rgba(212,175,55, 0.08)"
               strokeWidth={1}
               strokeDasharray="2 4"
             />
@@ -105,7 +105,7 @@ export function EvolutionChart({ series }: { series: EvolutionPoint[] }) {
           x2={WIDTH - PADDING_X}
           y1={BASELINE_Y}
           y2={BASELINE_Y}
-          stroke="rgba(52, 211, 153, 0.18)"
+          stroke="rgba(212,175,55, 0.18)"
           strokeWidth={1}
         />
 
@@ -185,18 +185,18 @@ export function EvolutionChart({ series }: { series: EvolutionPoint[] }) {
       </svg>
 
       <div className="glass-soft mt-2 grid grid-cols-2 gap-x-4 gap-y-3 p-3.5">
-        <div className="col-span-2 flex items-baseline justify-between border-b border-emerald-500/[0.08] pb-2">
+        <div className="col-span-2 flex items-baseline justify-between border-b border-[#D4AF37]/[0.08] pb-2">
           <span className="text-xs font-semibold text-mint-100">{monthLabel(active.month)}</span>
           <span
             className={cn(
               'tabular text-xs font-semibold',
-              active.netBalanceCents >= 0 ? 'text-emerald-300' : 'text-coral-300',
+              active.netBalanceCents >= 0 ? 'text-[#FDE68A]' : 'text-coral-300',
             )}
           >
             saldo {formatBRL(active.netBalanceCents)}
           </span>
         </div>
-        <Metric label="Entradas" value={active.incomeCents} tone="text-emerald-300" />
+        <Metric label="Entradas" value={active.incomeCents} tone="text-[#FDE68A]" />
         <Metric label="Saídas gerais" value={active.generalExpenseCents} tone="text-mint-100" />
         <Metric label="Cartões" value={active.cardsExpenseCents} tone="text-mint-100" />
         <Metric label="Saídas totais" value={active.totalExpenseCents} tone="text-coral-300" />

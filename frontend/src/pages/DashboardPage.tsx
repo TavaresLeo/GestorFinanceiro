@@ -190,7 +190,7 @@ export function DashboardPage() {
         {hasAnyTransaction ? (
           <div className="glass-soft flex items-center justify-between px-4 py-3">
             <span className="flex items-center gap-2 text-[11px] uppercase tracking-wide text-muted">
-              <CreditCardIcon className="h-4 w-4 text-emerald-400/70" />
+              <CreditCardIcon className="h-4 w-4 text-[#D4AF37]/70" />
               Cartões neste mês
             </span>
             <span className="tabular text-sm font-semibold text-mint-100">

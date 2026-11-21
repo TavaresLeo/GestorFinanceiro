@@ -35,7 +35,7 @@ export function TransactionList({
               className={cn(
                 'flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl border',
                 isIncome
-                  ? 'border-emerald-500/20 bg-emerald-500/10 text-emerald-300'
+                  ? 'border-[#D4AF37]/20 bg-[#D4AF37]/10 text-[#FDE68A]'
                   : 'border-coral-400/20 bg-coral-500/10 text-coral-300',
               )}
             >
@@ -55,7 +55,7 @@ export function TransactionList({
                 <span className="text-emerald-500/40">·</span>
                 <span>{formatDateBR(item.occurredOn)}</span>
                 {item.isFixed ? (
-                  <span className="badge border border-emerald-500/20 bg-emerald-500/[0.07] px-1.5 py-0 text-[9px] uppercase tracking-wide text-emerald-300/80">
+                  <span className="badge border border-[#D4AF37]/20 bg-[#D4AF37]/[0.07] px-1.5 py-0 text-[9px] uppercase tracking-wide text-[#FDE68A]/80">
                     Fixa
                   </span>
                 ) : null}
@@ -66,7 +66,7 @@ export function TransactionList({
               <span
                 className={cn(
                   'tabular text-sm font-semibold',
-                  isIncome ? 'text-emerald-300' : 'text-mint-50',
+                  isIncome ? 'text-[#FDE68A]' : 'text-mint-50',
                 )}
               >
                 {isIncome ? '+' : '−'} {formatBRL(item.amountCents).replace('R$', '').trim()}
@@ -86,7 +86,7 @@ export function TransactionList({
                   className={cn(
                     'badge border transition duration-200 disabled:opacity-40',
                     isPaid
-                      ? 'border-emerald-500/25 bg-emerald-500/10 text-emerald-300 hover:bg-emerald-500/20'
+                      ? 'border-[#D4AF37]/25 bg-[#D4AF37]/10 text-[#FDE68A] hover:bg-[#D4AF37]/20'
                       : 'border-gold-400/25 bg-gold-400/10 text-gold-300 hover:bg-gold-400/20',
                   )}
                 >

@@ -11,10 +11,10 @@ export function SummaryCards({ report }: { report: MonthlyReport | null }) {
   return (
     <div className="space-y-3">
       {/* Hero: saldo líquido */}
-      <div className="relative overflow-hidden rounded-3xl border border-emerald-500/20 bg-gradient-to-br from-emerald-950/70 to-[#0B1916]/90 p-5 shadow-lg shadow-black/30 backdrop-blur-md">
+      <div className="relative overflow-hidden rounded-3xl border border-[#D4AF37]/20 bg-gradient-to-br from-emerald-950/70 to-[#0B1916]/90 p-5 shadow-lg shadow-black/30 backdrop-blur-md">
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute -right-12 -top-20 h-48 w-48 rounded-full bg-emerald-400/10 blur-3xl"
+          className="pointer-events-none absolute -right-12 -top-20 h-48 w-48 rounded-full bg-[#D4AF37]/10 blur-3xl"
         />
         <div
           aria-hidden="true"
@@ -22,16 +22,16 @@ export function SummaryCards({ report }: { report: MonthlyReport | null }) {
         />
 
         <div className="relative flex items-center justify-between gap-3">
-          <p className="text-[10px] font-semibold uppercase tracking-[0.24em] text-emerald-400/80">
+          <p className="text-[10px] font-semibold uppercase tracking-[0.24em] text-[#D4AF37]/80">
             Saldo líquido
           </p>
-          <span className="badge border border-emerald-500/20 bg-emerald-500/10 text-emerald-300">
+          <span className="badge border border-[#D4AF37]/20 bg-[#D4AF37]/10 text-[#FDE68A]">
             após faturas
           </span>
         </div>
 
         <p className="tabular relative mt-2 text-3xl font-bold tracking-tight text-emerald-50">
-          <span className="mr-1.5 align-top text-sm font-medium text-emerald-300/70">R$</span>
+          <span className="mr-1.5 align-top text-sm font-medium text-[#FDE68A]/70">R$</span>
           {formatAmount(balance)}
         </p>
 
@@ -42,12 +42,12 @@ export function SummaryCards({ report }: { report: MonthlyReport | null }) {
 
       <div className="grid grid-cols-2 gap-3">
         <div className="glass p-4">
-          <span className="badge border border-emerald-500/20 bg-emerald-500/10 text-emerald-300">
+          <span className="badge border border-[#D4AF37]/20 bg-[#D4AF37]/10 text-[#FDE68A]">
             <ArrowUpIcon className="h-3 w-3" strokeWidth={2} />
             Entradas
           </span>
-          <p className="tabular mt-2.5 text-lg font-semibold tracking-tight text-emerald-300">
-            <span className="mr-1 text-[11px] font-medium text-emerald-400/60">R$</span>
+          <p className="tabular mt-2.5 text-lg font-semibold tracking-tight text-[#FDE68A]">
+            <span className="mr-1 text-[11px] font-medium text-[#D4AF37]/60">R$</span>
             {formatAmount(income)}
           </p>
           <p className="mt-0.5 text-[10px] text-muted">

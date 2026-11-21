@@ -12,12 +12,12 @@ type ButtonProps = ButtonHTMLAttributes<HTMLButtonElement> & {
 
 const VARIANTS: Record<Variant, string> = {
   primary:
-    'bg-emerald-500 text-emerald-950 shadow-lg shadow-emerald-500/20 hover:bg-emerald-400 hover:shadow-emerald-400/30',
+    'bg-gradient-to-r from-[#E6C35C] via-[#D4AF37] to-[#B8860B] text-[#0A0806] font-semibold shadow-[0_4px_20px_rgba(212,175,55,0.28)] hover:brightness-110',
   ghost:
-    'border border-emerald-500/20 bg-white/[0.03] text-mint-100 hover:border-emerald-400/40 hover:bg-emerald-500/10 hover:text-mint-50',
+    'border border-[#D4AF37]/25 bg-[#221A14]/80 text-[#FAF7F2] hover:border-[#D4AF37]/55 hover:bg-[#2A2018]',
   danger:
-    'border border-coral-400/25 bg-coral-500/10 text-coral-300 hover:border-coral-400/40 hover:bg-coral-500/20',
-  quiet: 'text-muted hover:bg-white/[0.04] hover:text-mint-100',
+    'border border-coral-400/30 bg-coral-500/15 text-coral-300 hover:border-coral-400/50 hover:bg-coral-500/25',
+  quiet: 'text-[#B8AEA2] hover:bg-[#261D16]/70 hover:text-[#FAF7F2]',
 };
 
 const SIZES: Record<Size, string> = {

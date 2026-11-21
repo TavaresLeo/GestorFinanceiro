@@ -119,7 +119,7 @@ export function CsvImportSheet({ cardId, cardName, categories, onImported }: Csv
   if (step === 'upload') {
     return (
       <div className="space-y-4">
-        <p className="rounded-xl border border-emerald-500/10 bg-white/[0.02] px-3.5 py-2.5 text-xs text-muted">
+        <p className="rounded-xl border border-[#D4AF37]/10 bg-white/[0.02] px-3.5 py-2.5 text-xs text-muted">
           Fatura de <span className="font-semibold text-mint-100">{cardName}</span>. Nada é lançado
           antes de você revisar as compras.
         </p>
@@ -133,7 +133,7 @@ export function CsvImportSheet({ cardId, cardName, categories, onImported }: Csv
             type="file"
             accept=".csv,text/csv"
             onChange={(event) => void handleFile(event)}
-            className="block w-full cursor-pointer rounded-xl border border-emerald-500/20 bg-[#06100E] px-3 py-2.5 text-xs text-muted file:mr-3 file:rounded-lg file:border-0 file:bg-emerald-500/15 file:px-3 file:py-1.5 file:text-xs file:font-semibold file:text-emerald-300"
+            className="block w-full cursor-pointer rounded-xl border border-[#D4AF37]/20 bg-[#1A1410] px-3 py-2.5 text-xs text-muted file:mr-3 file:rounded-lg file:border-0 file:bg-[#D4AF37]/15 file:px-3 file:py-1.5 file:text-xs file:font-semibold file:text-[#FDE68A]"
           />
           {fileName ? (
             <p className="mt-1.5 text-[11px] text-muted">Arquivo lido: {fileName}</p>
@@ -195,8 +195,8 @@ export function CsvImportSheet({ cardId, cardName, categories, onImported }: Csv
               className={cn(
                 'rounded-xl border px-3 py-2.5 transition',
                 row.selected
-                  ? 'border-emerald-400/30 bg-emerald-500/[0.05]'
-                  : 'border-emerald-500/10 bg-white/[0.01] opacity-70',
+                  ? 'border-[#D4AF37]/30 bg-[#D4AF37]/[0.05]'
+                  : 'border-[#D4AF37]/10 bg-white/[0.01] opacity-70',
               )}
             >
               <div className="flex items-start gap-2.5">

@@ -46,10 +46,10 @@ export function Sheet({ open, title, subtitle, onClose, children }: SheetProps) 
         role="dialog"
         aria-modal="true"
         aria-label={title}
-        className="animate-sheet-in relative max-h-[92dvh] w-full max-w-lg overflow-y-auto rounded-t-[2rem] border border-emerald-500/15 bg-[#0B1916]/95 p-5 pb-8 shadow-2xl shadow-black/60 backdrop-blur-xl sm:rounded-[1.75rem] sm:pb-5"
+        className="animate-sheet-in relative max-h-[92dvh] w-full max-w-lg overflow-y-auto rounded-t-[2rem] border border-[#D4AF37]/15 bg-[#16110D]/95 p-5 pb-8 shadow-2xl shadow-black/60 backdrop-blur-xl sm:rounded-[1.75rem] sm:pb-5"
       >
         {/* Alça superior (mobile) */}
-        <div className="mx-auto mb-4 h-1 w-10 rounded-full bg-emerald-500/30 sm:hidden" />
+        <div className="mx-auto mb-4 h-1 w-10 rounded-full bg-[#D4AF37]/30 sm:hidden" />
 
         <header className="mb-5 flex items-start justify-between gap-4">
           <div>
@@ -60,7 +60,7 @@ export function Sheet({ open, title, subtitle, onClose, children }: SheetProps) 
             type="button"
             onClick={onClose}
             aria-label="Fechar"
-            className="rounded-full border border-white/10 bg-white/[0.03] p-2 text-muted transition hover:border-emerald-400/30 hover:bg-emerald-500/10 hover:text-mint-100"
+            className="rounded-full border border-white/10 bg-white/[0.03] p-2 text-muted transition hover:border-[#D4AF37]/30 hover:bg-[#D4AF37]/10 hover:text-mint-100"
           >
             <CloseIcon className="h-4 w-4" />
           </button>

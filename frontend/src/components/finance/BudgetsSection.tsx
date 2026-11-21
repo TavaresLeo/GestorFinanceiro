@@ -99,7 +99,7 @@ export function BudgetsSection({ variant = 'dashboard' }: BudgetsSectionProps) {
           size="sm"
           fullWidth
           onClick={openCreate}
-          className="justify-start border border-dashed border-emerald-500/20 text-muted hover:border-emerald-400/40 hover:text-emerald-300"
+          className="justify-start border border-dashed border-[#D4AF37]/20 text-muted hover:border-[#D4AF37]/40 hover:text-[#FDE68A]"
         >
           <PlusIcon className="h-4 w-4" />
           Definir meta de gasto

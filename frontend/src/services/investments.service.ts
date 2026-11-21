@@ -73,6 +73,9 @@ export const investmentsService = {
           b3TopStocks: cached.b3TopStocks
             ? { ...cached.b3TopStocks, fromCache: true, stale: true }
             : { data: [], updatedAt: cached.updatedAt, fromCache: true, stale: true, error: null },
+          usTopStocks: cached.usTopStocks
+            ? { ...cached.usTopStocks, fromCache: true, stale: true }
+            : { data: [], updatedAt: cached.updatedAt, fromCache: true, stale: true, error: null },
         };
       }
       throw error;

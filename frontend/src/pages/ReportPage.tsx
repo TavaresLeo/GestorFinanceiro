@@ -19,7 +19,7 @@ import { cn } from '../lib/cn';
 
 function SectionTitle({ title, hint }: { title: string; hint?: string }) {
   return (
-    <div className="mb-3 flex items-baseline justify-between gap-2 border-b border-emerald-500/[0.08] px-1 pb-2">
+    <div className="mb-3 flex items-baseline justify-between gap-2 border-b border-[#D4AF37]/[0.08] px-1 pb-2">
       <h2 className="text-sm font-semibold tracking-tight text-mint-50">{title}</h2>
       {hint ? <span className="text-[11px] text-muted">{hint}</span> : null}
     </div>
@@ -74,12 +74,12 @@ export function ReportPage() {
         <Surface className="relative overflow-hidden p-5">
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute -right-16 -top-24 h-48 w-48 rounded-full bg-emerald-500/10 blur-3xl"
+          className="pointer-events-none absolute -right-16 -top-24 h-48 w-48 rounded-full bg-[#D4AF37]/10 blur-3xl"
         />
 
         <div className="relative flex items-center justify-between gap-3">
           <div>
-            <p className="text-[10px] font-semibold uppercase tracking-[0.24em] text-emerald-400/70">
+            <p className="text-[10px] font-semibold uppercase tracking-[0.24em] text-[#D4AF37]/70">
               Consolidado
             </p>
             <p className="mt-1 text-base font-semibold tracking-tight text-mint-50">
@@ -95,7 +95,7 @@ export function ReportPage() {
         <dl className="relative mt-4 space-y-2.5 text-sm">
           <div className="flex items-center justify-between">
             <dt className="text-muted">Entradas</dt>
-            <dd className="tabular font-semibold text-emerald-300">
+            <dd className="tabular font-semibold text-[#FDE68A]">
               {formatBRL(data?.income.totalCents ?? 0)}
             </dd>
           </div>
@@ -105,18 +105,18 @@ export function ReportPage() {
               {formatBRL(data?.generalExpenses.totalCents ?? 0)}
             </dd>
           </div>
-          <div className="flex items-center justify-between border-t border-emerald-500/[0.08] pt-2.5">
+          <div className="flex items-center justify-between border-t border-[#D4AF37]/[0.08] pt-2.5">
             <dt className="text-mint-100">Cartões de crédito</dt>
             <dd className="tabular font-semibold text-mint-50">
               {formatBRL(data?.cardsTotalCents ?? 0)}
             </dd>
           </div>
-          <div className="flex items-center justify-between border-t border-emerald-500/[0.08] pt-2.5">
+          <div className="flex items-center justify-between border-t border-[#D4AF37]/[0.08] pt-2.5">
             <dt className="font-semibold text-mint-50">Saldo líquido</dt>
             <dd
               className={cn(
                 'tabular text-base font-bold',
-                (data?.netBalanceCents ?? 0) >= 0 ? 'text-emerald-300' : 'text-coral-300',
+                (data?.netBalanceCents ?? 0) >= 0 ? 'text-[#FDE68A]' : 'text-coral-300',
               )}
             >
               {formatBRL(data?.netBalanceCents ?? 0)}
@@ -124,7 +124,7 @@ export function ReportPage() {
           </div>
         </dl>
 
-        <div className="relative mt-4 border-t border-emerald-500/[0.08] pt-4">
+        <div className="relative mt-4 border-t border-[#D4AF37]/[0.08] pt-4">
           <CommitmentBar percent={data?.commitmentPercent ?? null} />
         </div>
       </Surface>
@@ -146,7 +146,7 @@ export function ReportPage() {
       </Surface>
 
       <Surface className="p-4">
-        <div className="mb-3 flex items-baseline justify-between gap-2 border-b border-emerald-500/[0.08] px-1 pb-2">
+        <div className="mb-3 flex items-baseline justify-between gap-2 border-b border-[#D4AF37]/[0.08] px-1 pb-2">
           <h2 className="text-sm font-semibold tracking-tight text-mint-50">
             Gastos por categoria
           </h2>

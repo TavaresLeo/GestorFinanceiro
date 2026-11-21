@@ -4,42 +4,47 @@ export default {
   theme: {
     extend: {
       colors: {
-        // Fundo base e superfícies do tema Midnight Emerald Glass.
-        midnight: '#050E0C',
-        abyss: '#081411',
-        glass: '#0B1916',
+        // Fundo base e superfícies do tema Sovereign Gold & Obsidian Glass.
+        midnight: '#0A0806',
+        abyss: '#120E0B',
+        glass: '#16110D',
+        espresso: '#1A1410',
+        mahogany: '#261D16',
         mint: {
-          50: '#ECFDF5',
-          100: '#D1FAE5',
-          200: '#A7F3D0',
-          300: '#6EE7B7',
-          400: '#34D399',
-          500: '#10B981',
-          600: '#059669',
-          950: '#022C22',
+          50: '#FAF7F2',
+          100: '#F5EFE6',
+          200: '#E8DFD1',
+          300: '#FDE68A',
+          400: '#D4AF37',
+          500: '#C59B27',
+          600: '#B45309',
+          950: '#0A0806',
         },
-        muted: '#86A89E',
+        muted: '#B8AEA2',
         coral: {
           300: '#FDA4AF',
           400: '#FB7185',
           500: '#F43F5E',
         },
         gold: {
-          300: '#FCD34D',
-          400: '#FBBF24',
+          200: '#FEF3C7',
+          300: '#FDE68A',
+          400: '#D4AF37',
+          500: '#C59B27',
+          600: '#B45309',
         },
-        // Tokens herdados: continuam válidos em toda a aplicação, já no tema novo.
+        // Tokens herdados atualizados para Obsidiana & Ouro.
         surface: {
-          950: '#050E0C',
-          900: '#0B1916',
-          800: '#102622',
-          700: '#17382F',
-          600: '#215045',
+          950: '#0A0806',
+          900: '#16110D',
+          800: '#1A1410',
+          700: '#261D16',
+          600: '#3B2D22',
         },
         accent: {
-          400: '#34D399',
-          500: '#10B981',
-          600: '#059669',
+          400: '#D4AF37',
+          500: '#C59B27',
+          600: '#B45309',
         },
         danger: {
           400: '#FB7185',

@@ -14,15 +14,15 @@
   }
 
   html {
-    background-color: #050e0c;
+    background-color: #0a0806;
   }
 
   body {
-    @apply bg-midnight font-sans text-mint-50 antialiased;
-    /* Floresta profunda com brilho radial de esmeralda no topo. */
+    @apply bg-[#0A0806] font-sans text-[#FAF7F2] antialiased;
+    /* Obsidiana quente com brilho radial dourado e mogno. */
     background-image:
-      radial-gradient(circle at 50% -10%, rgba(16, 185, 129, 0.16), transparent 65%),
-      radial-gradient(circle at 90% 110%, rgba(52, 211, 153, 0.05), transparent 60%);
+      radial-gradient(circle at 50% -10%, rgba(212, 175, 55, 0.11), transparent 65%),
+      radial-gradient(circle at 90% 110%, rgba(78, 50, 26, 0.28), transparent 60%);
     background-attachment: fixed;
     background-repeat: no-repeat;
     /* Respeita notch/área segura em modo standalone no celular. */
@@ -40,7 +40,7 @@
   }
 
   ::selection {
-    @apply bg-emerald-400/30 text-mint-50;
+    @apply bg-[#D4AF37]/30 text-[#FAF7F2];
   }
 
   ::-webkit-scrollbar {
@@ -49,26 +49,26 @@
   }
 
   ::-webkit-scrollbar-thumb {
-    @apply rounded-full bg-emerald-500/20;
+    @apply rounded-full bg-[#D4AF37]/25;
   }
 }
 
 @layer components {
-  /* Superfície translúcida padrão do tema. */
+  /* Superfície translúcida padrão do tema Sovereign Gold & Obsidian Glass. */
   .glass {
-    @apply rounded-2xl border border-emerald-400/15 bg-[#0B1916]/65 shadow-[0_12px_36px_rgba(0,0,0,0.45)] backdrop-blur-xl;
+    @apply rounded-2xl border border-[#D4AF37]/20 bg-[#16110D]/75 shadow-[0_14px_40px_rgba(0,0,0,0.55),inset_0_1px_0_rgba(255,250,240,0.08)] backdrop-blur-xl;
   }
 
   .glass-soft {
-    @apply rounded-2xl border border-emerald-400/10 bg-[#081411]/65 backdrop-blur-lg;
+    @apply rounded-2xl border border-[#D4AF37]/15 bg-[#1A1410]/75 backdrop-blur-lg;
   }
 
   .input {
-    @apply w-full rounded-xl border border-emerald-500/20 bg-[#06100E] px-3.5 py-3 text-sm text-mint-50 outline-none transition placeholder:text-[#4F6F65] focus:border-emerald-400/50 focus:ring-2 focus:ring-emerald-400/40;
+    @apply w-full rounded-xl border border-[#D4AF37]/25 bg-[#1A1410] px-3.5 py-3 text-sm text-[#FAF7F2] outline-none transition placeholder:text-[#8A7D70] focus:border-[#D4AF37]/60 focus:ring-2 focus:ring-[#D4AF37]/30;
   }
 
   .field-label {
-    @apply mb-1.5 block text-xs font-medium text-muted;
+    @apply mb-1.5 block text-xs font-medium text-[#B8AEA2];
   }
 
   .badge {
@@ -76,7 +76,7 @@
   }
 
   .icon-halo {
-    @apply border border-emerald-400/30 bg-emerald-500/10 shadow-[0_0_32px_-10px_rgba(52,211,153,0.75)];
+    @apply border border-[#D4AF37]/35 bg-[#D4AF37]/10 shadow-[0_0_28px_-10px_rgba(212,175,55,0.65)];
   }
 }
 

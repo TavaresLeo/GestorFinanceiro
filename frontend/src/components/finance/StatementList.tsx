@@ -24,7 +24,7 @@ export function StatementList({ items, busyId, onToggleStatus }: StatementListPr
             key={item.id}
             className={cn('flex items-center gap-3 px-4 py-3.5', isPendingSync && 'bg-gold-400/[0.03]')}
           >
-            <span className="tabular flex h-9 min-w-[3.25rem] shrink-0 items-center justify-center rounded-xl border border-emerald-500/20 bg-emerald-500/[0.07] px-2 font-mono text-[10px] font-medium text-emerald-200">
+            <span className="tabular flex h-9 min-w-[3.25rem] shrink-0 items-center justify-center rounded-xl border border-[#D4AF37]/20 bg-[#D4AF37]/[0.07] px-2 font-mono text-[10px] font-medium text-emerald-200">
               {item.installmentNumber}/{item.installmentsTotal}
             </span>
 
@@ -63,7 +63,7 @@ export function StatementList({ items, busyId, onToggleStatus }: StatementListPr
                 className={cn(
                   'badge shrink-0 border transition duration-200 disabled:opacity-40',
                   isPaid
-                    ? 'border-emerald-500/25 bg-emerald-500/10 text-emerald-300 hover:bg-emerald-500/20'
+                    ? 'border-[#D4AF37]/25 bg-[#D4AF37]/10 text-[#FDE68A] hover:bg-[#D4AF37]/20'
                     : 'border-gold-400/25 bg-gold-400/10 text-gold-300 hover:bg-gold-400/20',
                 )}
               >

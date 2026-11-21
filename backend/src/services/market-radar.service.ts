@@ -7,12 +7,14 @@ const FETCH_TIMEOUT_MS = 5000;
 const USER_AGENT = 'Mozilla/5.0 (compatible; FinancasApp/3.1)';
 
 const CACHE_KEYS = {
-  indices: 'market_radar_indices_v1',
+  indices: 'market_radar_indices_v2',
   crypto: 'market_radar_crypto_v1',
   tesouro: 'market_radar_tesouro_v1',
-  fiis: 'market_radar_fiis_v1',
+  fiis: 'market_radar_fiis_v2',
   currencies: 'market_radar_currencies_v1',
   b3: 'market_radar_b3_v1',
+  usStocks: 'market_radar_us_stocks_v1',
+  quarterlyTrend: 'market_radar_trend_3m_v1',
 } as const;
 
 const CACHE_TTL_MS = {
@@ -22,6 +24,8 @@ const CACHE_TTL_MS = {
   fiis: 30 * 60 * 1000,
   currencies: 10 * 60 * 1000,
   b3: 5 * 60 * 1000,
+  usStocks: 5 * 60 * 1000,
+  quarterlyTrend: 6 * 60 * 60 * 1000,
 } as const;
 
 export type GlobalIndexQuote = {
@@ -101,6 +105,33 @@ export type B3RadarData = {
   topStocks: B3StockQuote[];
 };
 
+export type UsStockQuote = {
+  rank: number;
+  ticker: string;
+  name: string;
+  exchange: 'NASDAQ' | 'NYSE';
+  indexTag: 'Nasdaq / S&P 500' | 'S&P 500';
+  priceUsd: number;
+  changePercent: number;
+  volume: number;
+  financialVolumeUsd: number;
+  actionUrl: string;
+};
+
+export type QuarterlyTrendItem = {
+  symbol: string;
+  label: string;
+  category: 'Ações BR' | 'Ações EUA' | 'Cripto' | 'FIIs';
+  change3mPercent: number;
+};
+
+export type QuarterlyTrendSummary = {
+  updatedAt: string;
+  fromCache: boolean;
+  stale: boolean;
+  items: QuarterlyTrendItem[];
+};
+
 export type RadarSection<T> = {
   data: T;
   updatedAt: string;
@@ -118,6 +149,7 @@ export type MarketRadarResponse = {
   fiis: RadarSection<FiiRadarItem[]>;
   b3Futures: RadarSection<B3FutureQuote[]>;
   b3TopStocks: RadarSection<B3StockQuote[]>;
+  usTopStocks: RadarSection<UsStockQuote[]>;
 };
 
 type CacheRow = {
@@ -346,6 +378,62 @@ const INDEX_DEFINITIONS = [
     open: [9, 0] as const,
     close: [15, 0] as const,
   },
+  {
+    symbol: '000001.SS',
+    name: 'Shanghai Composite',
+    region: 'China',
+    timeZone: 'Asia/Shanghai',
+    open: [9, 30] as const,
+    close: [15, 0] as const,
+  },
+  {
+    symbol: '^STI',
+    name: 'Straits Times',
+    region: 'Singapura',
+    timeZone: 'Asia/Singapore',
+    open: [9, 0] as const,
+    close: [17, 0] as const,
+  },
+  {
+    symbol: '^FCHI',
+    name: 'CAC 40',
+    region: 'França',
+    timeZone: 'Europe/Paris',
+    open: [9, 0] as const,
+    close: [17, 30] as const,
+  },
+  {
+    symbol: '^GDAXI',
+    name: 'DAX',
+    region: 'Alemanha',
+    timeZone: 'Europe/Berlin',
+    open: [9, 0] as const,
+    close: [17, 30] as const,
+  },
+  {
+    symbol: '^GSPTSE',
+    name: 'S&P/TSX',
+    region: 'Canadá',
+    timeZone: 'America/Toronto',
+    open: [9, 30] as const,
+    close: [16, 0] as const,
+  },
+  {
+    symbol: '^NSEI',
+    name: 'Nifty 50',
+    region: 'Índia',
+    timeZone: 'Asia/Kolkata',
+    open: [9, 15] as const,
+    close: [15, 30] as const,
+  },
+  {
+    symbol: 'IMOEX.ME',
+    name: 'MOEX',
+    region: 'Rússia',
+    timeZone: 'Europe/Moscow',
+    open: [10, 0] as const,
+    close: [18, 50] as const,
+  },
 ] as const;
 
 async function fetchGlobalIndices(): Promise<GlobalIndexQuote[]> {
@@ -512,6 +600,10 @@ const POPULAR_FIIS = [
   { ticker: 'KNCR11', segment: 'Papel / CDI', fallbackDy: 13.0 },
   { ticker: 'BTLG11', segment: 'Logística', fallbackDy: 9.4 },
   { ticker: 'VISC11', segment: 'Shoppings', fallbackDy: 9.6 },
+  { ticker: 'KNRI11', segment: 'Híbrido', fallbackDy: 8.8 },
+  { ticker: 'XPLG11', segment: 'Logística', fallbackDy: 9.5 },
+  { ticker: 'IRDM11', segment: 'Papel / Recebíveis', fallbackDy: 11.8 },
+  { ticker: 'KISU11', segment: 'Fundo de Fundos', fallbackDy: 10.6 },
 ] as const;
 
 function buildFiiBuyUrl(ticker: string, infoUrl: string): string {
@@ -812,9 +904,68 @@ export async function fetchB3Radar(
   return { futures, topStocks };
 }
 
+const US_TOP_STOCKS_DEFS: ReadonlyArray<{
+  ticker: string;
+  exchange: 'NASDAQ' | 'NYSE';
+  indexTag: 'Nasdaq / S&P 500' | 'S&P 500';
+}> = [
+  { ticker: 'AAPL', exchange: 'NASDAQ', indexTag: 'Nasdaq / S&P 500' },
+  { ticker: 'MSFT', exchange: 'NASDAQ', indexTag: 'Nasdaq / S&P 500' },
+  { ticker: 'NVDA', exchange: 'NASDAQ', indexTag: 'Nasdaq / S&P 500' },
+  { ticker: 'GOOGL', exchange: 'NASDAQ', indexTag: 'Nasdaq / S&P 500' },
+  { ticker: 'AMZN', exchange: 'NASDAQ', indexTag: 'Nasdaq / S&P 500' },
+  { ticker: 'META', exchange: 'NASDAQ', indexTag: 'Nasdaq / S&P 500' },
+  { ticker: 'TSLA', exchange: 'NASDAQ', indexTag: 'Nasdaq / S&P 500' },
+  { ticker: 'AVGO', exchange: 'NASDAQ', indexTag: 'Nasdaq / S&P 500' },
+  { ticker: 'NFLX', exchange: 'NASDAQ', indexTag: 'Nasdaq / S&P 500' },
+  { ticker: 'AMD', exchange: 'NASDAQ', indexTag: 'Nasdaq / S&P 500' },
+  { ticker: 'BRK-B', exchange: 'NYSE', indexTag: 'S&P 500' },
+  { ticker: 'LLY', exchange: 'NYSE', indexTag: 'S&P 500' },
+  { ticker: 'JPM', exchange: 'NYSE', indexTag: 'S&P 500' },
+  { ticker: 'V', exchange: 'NYSE', indexTag: 'S&P 500' },
+  { ticker: 'WMT', exchange: 'NYSE', indexTag: 'S&P 500' },
+];
+
+/**
+ * Busca as 15 principais ações da Nasdaq e S&P 500 via Yahoo Finance, ordenadas por volume financeiro.
+ */
+export async function fetchUsTopStocks(): Promise<UsStockQuote[]> {
+  const settled = await Promise.allSettled(
+    US_TOP_STOCKS_DEFS.map(async (def): Promise<Omit<UsStockQuote, 'rank'>> => {
+      const quote = await fetchYahooQuote(def.ticker);
+      const financialVolumeUsd = roundTo(quote.volume * quote.price, 2);
+      return {
+        ticker: def.ticker,
+        name: quote.shortName,
+        exchange: def.exchange,
+        indexTag: def.indexTag,
+        priceUsd: quote.price,
+        changePercent: quote.changePercent,
+        volume: quote.volume,
+        financialVolumeUsd,
+        actionUrl: `https://br.tradingview.com/symbols/${def.exchange}-${def.ticker.replace('-', '.')}/`,
+      };
+    }),
+  );
+
+  const items = settled
+    .filter((res): res is PromiseFulfilledResult<Omit<UsStockQuote, 'rank'>> => res.status === 'fulfilled')
+    .map((res) => res.value)
+    .sort((a, b) => b.financialVolumeUsd - a.financialVolumeUsd)
+    .map((item, idx) => ({
+      rank: idx + 1,
+      ...item,
+    }));
+
+  if (items.length === 0) {
+    throw new Error('Não foi possível obter cotações das ações americanas.');
+  }
+  return items;
+}
+
 /**
  * Consolida Bolsas Mundiais, Câmbio Internacional, B3 (Futuros + Top 20 Ações),
- * Top 10 Criptomoedas em BRL, Tesouro Selic e FIIs com cache SQLite independente.
+ * EUA (Top 15 S&P 500 & Nasdaq), Top 10 Criptomoedas em BRL, Tesouro Selic e 10 FIIs.
  */
 export async function getMarketRadar(
   db: Db,
@@ -822,7 +973,7 @@ export async function getMarketRadar(
 ): Promise<MarketRadarResponse> {
   const force = Boolean(options.forceRefresh);
 
-  const [indices, currencies, crypto, tesouroSelic, fiis] = await Promise.all([
+  const [indices, currencies, crypto, tesouroSelic, fiis, usTopStocks] = await Promise.all([
     withSectionCache<GlobalIndexQuote[]>(
       db,
       CACHE_KEYS.indices,
@@ -863,6 +1014,14 @@ export async function getMarketRadar(
       fetchPopularFiis,
       [],
     ),
+    withSectionCache<UsStockQuote[]>(
+      db,
+      CACHE_KEYS.usStocks,
+      CACHE_TTL_MS.usStocks,
+      force,
+      fetchUsTopStocks,
+      [],
+    ),
   ]);
 
   const b3Section = await withSectionCache<B3RadarData>(
@@ -895,5 +1054,106 @@ export async function getMarketRadar(
       stale: b3Section.stale,
       error: b3Section.error,
     },
+    usTopStocks,
+  };
+}
+
+type YahooHistoryResponse = {
+  chart?: {
+    result?: Array<{
+      indicators?: {
+        quote?: Array<{
+          close?: Array<number | null>;
+        }>;
+      };
+    }>;
+  };
+};
+
+async function fetchYahoo3mReturn(symbol: string): Promise<number> {
+  const url = `https://query1.finance.yahoo.com/v8/finance/chart/${encodeURIComponent(symbol)}?range=3mo&interval=1wk`;
+  const response = await fetch(url, {
+    method: 'GET',
+    headers: {
+      Accept: 'application/json',
+      'User-Agent': USER_AGENT,
+    },
+    signal: AbortSignal.timeout(FETCH_TIMEOUT_MS),
+  });
+
+  if (!response.ok) {
+    throw new Error(`Yahoo 3mo HTTP ${response.status} (${symbol})`);
+  }
+
+  const json = (await response.json()) as YahooHistoryResponse;
+  const rawCloses = json.chart?.result?.[0]?.indicators?.quote?.[0]?.close ?? [];
+  const closes = rawCloses.filter((v): v is number => typeof v === 'number' && Number.isFinite(v) && v > 0);
+  if (closes.length < 2) {
+    throw new Error(`Histórico 3m insuficiente para ${symbol}`);
+  }
+
+  const first = closes[0]!;
+  const last = closes[closes.length - 1]!;
+  return roundTo(((last - first) / first) * 100, 2);
+}
+
+/**
+ * Busca a tendência acumulada dos últimos 3 meses (range=3mo&interval=1wk) de Ibovespa,
+ * S&P 500, Nasdaq, Bitcoin e FIIs de referência, com cache SQLite de 6 horas.
+ */
+export async function fetchQuarterlyTrendSummary(
+  db: Db,
+  options: { forceRefresh?: boolean } = {},
+): Promise<QuarterlyTrendSummary> {
+  const section = await withSectionCache<QuarterlyTrendItem[]>(
+    db,
+    CACHE_KEYS.quarterlyTrend,
+    CACHE_TTL_MS.quarterlyTrend,
+    Boolean(options.forceRefresh),
+    async () => {
+      const [ibov, sp500, nasdaq, btc, hglg, mxrf] = await Promise.allSettled([
+        fetchYahoo3mReturn('^BVSP'),
+        fetchYahoo3mReturn('^GSPC'),
+        fetchYahoo3mReturn('^IXIC'),
+        fetchYahoo3mReturn('BTC-USD'),
+        fetchYahoo3mReturn('HGLG11.SA'),
+        fetchYahoo3mReturn('MXRF11.SA'),
+      ]);
+
+      const items: QuarterlyTrendItem[] = [];
+      if (ibov.status === 'fulfilled') {
+        items.push({ symbol: '^BVSP', label: 'Ibovespa', category: 'Ações BR', change3mPercent: ibov.value });
+      }
+      if (sp500.status === 'fulfilled') {
+        items.push({ symbol: '^GSPC', label: 'S&P 500', category: 'Ações EUA', change3mPercent: sp500.value });
+      }
+      if (nasdaq.status === 'fulfilled') {
+        items.push({ symbol: '^IXIC', label: 'Nasdaq', category: 'Ações EUA', change3mPercent: nasdaq.value });
+      }
+      if (btc.status === 'fulfilled') {
+        items.push({ symbol: 'BTC-USD', label: 'Bitcoin', category: 'Cripto', change3mPercent: btc.value });
+      }
+
+      const fiiReturns: number[] = [];
+      if (hglg.status === 'fulfilled') fiiReturns.push(hglg.value);
+      if (mxrf.status === 'fulfilled') fiiReturns.push(mxrf.value);
+      if (fiiReturns.length > 0) {
+        const avg = roundTo(fiiReturns.reduce((a, b) => a + b, 0) / fiiReturns.length, 2);
+        items.push({ symbol: 'IFIX-REF', label: 'Cesta FIIs (HGLG/MXRF)', category: 'FIIs', change3mPercent: avg });
+      }
+
+      if (items.length === 0) {
+        throw new Error('Sem dados de tendência 3M disponíveis.');
+      }
+      return items;
+    },
+    [],
+  );
+
+  return {
+    updatedAt: section.updatedAt,
+    fromCache: section.fromCache,
+    stale: section.stale,
+    items: section.data,
   };
 }

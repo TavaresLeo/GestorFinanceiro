@@ -79,21 +79,21 @@ export function LockPage() {
       {/* Aura esmeralda do cofre */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute -top-40 left-1/2 h-96 w-96 -translate-x-1/2 rounded-full bg-emerald-500/10 blur-3xl"
+        className="pointer-events-none absolute -top-40 left-1/2 h-96 w-96 -translate-x-1/2 rounded-full bg-[#D4AF37]/10 blur-3xl"
       />
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-x-0 top-0 h-64 bg-[radial-gradient(circle_at_50%_0%,rgba(52,211,153,0.14),transparent_70%)]"
+        className="pointer-events-none absolute inset-x-0 top-0 h-64 bg-[radial-gradient(circle_at_50%_0%,rgba(212,175,55,0.14),transparent_70%)]"
       />
 
       <div className="relative flex flex-col items-center">
-        <div className="animate-halo absolute -inset-6 rounded-full bg-emerald-500/10 blur-2xl" aria-hidden="true" />
-        <div className="relative mb-6 flex h-24 w-24 items-center justify-center rounded-full border border-emerald-400/30 bg-emerald-500/10 shadow-[0_0_70px_-12px_rgba(52,211,153,0.7)] ring-1 ring-emerald-400/30">
-          <span className="absolute inset-2 rounded-full border border-emerald-400/15" aria-hidden="true" />
-          <ShieldIcon className="h-9 w-9 text-emerald-300" strokeWidth={1.4} />
+        <div className="animate-halo absolute -inset-6 rounded-full bg-[#D4AF37]/10 blur-2xl" aria-hidden="true" />
+        <div className="relative mb-6 flex h-24 w-24 items-center justify-center rounded-full border border-[#D4AF37]/30 bg-[#D4AF37]/10 shadow-[0_0_70px_-12px_rgba(212,175,55,0.7)] ring-1 ring-[#D4AF37]/30">
+          <span className="absolute inset-2 rounded-full border border-[#D4AF37]/15" aria-hidden="true" />
+          <ShieldIcon className="h-9 w-9 text-[#FDE68A]" strokeWidth={1.4} />
         </div>
 
-        <p className="text-[9px] uppercase tracking-[0.34em] text-emerald-400/70">Cofre digital</p>
+        <p className="text-[9px] uppercase tracking-[0.34em] text-[#D4AF37]/70">Cofre digital</p>
         <h1 className="mt-2 text-2xl font-bold tracking-tight text-mint-50">Finanças</h1>
         <p className="mt-1 text-sm text-muted">Digite seu PIN para desbloquear</p>
 

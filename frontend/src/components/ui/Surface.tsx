@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react';
 import { cn } from '../../lib/cn';
 
-/** Superfície translúcida padrão (glassmorphism) do tema. */
+/** Superfície translúcida padrão (Obsidian & Gold Glass). */
 export function Surface({
   children,
   className,
@@ -12,7 +12,7 @@ export function Surface({
   return (
     <div
       className={cn(
-        'rounded-2xl border border-emerald-400/15 bg-[#0B1916]/65 shadow-[0_12px_36px_rgba(0,0,0,0.45)] backdrop-blur-xl',
+        'rounded-2xl border border-[#D4AF37]/20 bg-[#16110D]/75 shadow-[0_14px_40px_rgba(0,0,0,0.55),inset_0_1px_0_rgba(255,250,240,0.08)] backdrop-blur-xl',
         className,
       )}
     >

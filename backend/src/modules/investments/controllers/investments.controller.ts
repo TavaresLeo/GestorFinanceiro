@@ -2,11 +2,14 @@ import type { FastifyReply, FastifyRequest } from 'fastify';
 import { z } from 'zod';
 import { getDb } from '../../../db/connection.js';
 import {
+  buildComparisonSeries,
   fetchFiiQuotes,
   projectFiiIncome,
   simulateCdb,
+  simulateFiiBasket,
   simulateLciLca,
   simulatePoupanca,
+  simulateTesouroSelic,
 } from '../../../lib/investment-math.js';
 import { getBcbIndicators } from '../../../services/bcb.service.js';
 import {
@@ -52,7 +55,18 @@ export async function simulateHandler(
   reply: FastifyReply,
 ): Promise<FastifyReply> {
   const body = simulateBodySchema.parse(request.body);
-  const indicators = await getBcbIndicators(getDb());
+  const db = getDb();
+  const [indicators, radar] = await Promise.all([
+    getBcbIndicators(db),
+    getMarketRadar(db).catch(() => null),
+  ]);
+
+  const tesouroSpreadPercent = radar?.tesouroSelic.data?.additionalRatePercent ?? 0.05;
+  const fiiDys = (radar?.fiis.data ?? []).map((f) => f.dividendYieldPercent).filter((v) => v > 0);
+  const fiiAvgDyPercent =
+    fiiDys.length > 0
+      ? Math.round((fiiDys.reduce((a, b) => a + b, 0) / fiiDys.length) * 100) / 100
+      : 10.5;
 
   const cdb = simulateCdb({
     initialCents: body.initialCents,
@@ -72,12 +86,42 @@ export async function simulateHandler(
     ipca12mPercent: indicators.ipca.accumulated12mPercent,
   });
 
+  const tesouroSelic = simulateTesouroSelic({
+    initialCents: body.initialCents,
+    monthlyCents: body.monthlyCents,
+    months: body.months,
+    selicAnnualPercent: indicators.selic.annualPercent,
+    additionalRatePercent: tesouroSpreadPercent,
+    ipca12mPercent: indicators.ipca.accumulated12mPercent,
+  });
+
   const poupanca = simulatePoupanca({
     initialCents: body.initialCents,
     monthlyCents: body.monthlyCents,
     months: body.months,
     poupancaMonthlyPercent: indicators.poupanca.monthlyPercent,
     ipca12mPercent: indicators.ipca.accumulated12mPercent,
+  });
+
+  const fiiBasket = simulateFiiBasket({
+    initialCents: body.initialCents,
+    monthlyCents: body.monthlyCents,
+    months: body.months,
+    avgDividendYieldPercent: fiiAvgDyPercent,
+    ipca12mPercent: indicators.ipca.accumulated12mPercent,
+  });
+
+  const series = buildComparisonSeries({
+    initialCents: body.initialCents,
+    monthlyCents: body.monthlyCents,
+    months: body.months,
+    cdiAnnualPercent: indicators.cdi.annualizedPercent,
+    cdbPercentOfCdi: body.cdbPercentOfCdi,
+    lciPercentOfCdi: body.lciPercentOfCdi,
+    selicAnnualPercent: indicators.selic.annualPercent,
+    tesouroSpreadPercent,
+    poupancaMonthlyPercent: indicators.poupanca.monthlyPercent,
+    fiiDyPercent: fiiAvgDyPercent,
   });
 
   const fiiLookup = body.fiiTickers?.length
@@ -107,7 +151,11 @@ export async function simulateHandler(
     results: {
       cdb,
       lciLca,
+      tesouroSelic,
       poupanca,
+      fiiBasket,
+      fiiAvgDyPercent,
+      series,
       fiis,
       fiiNote: fiiLookup.note,
     },
