@@ -10,7 +10,12 @@
 
 import { clearStoredSession, getStoredToken, setStoredToken } from './storage';
 
-const API_BASE = '/api';
+const RAW_API_BASE = (import.meta.env.VITE_API_BASE_URL ?? '').trim().replace(/\/+$/, '');
+const API_BASE = RAW_API_BASE
+  ? RAW_API_BASE.endsWith('/api')
+    ? RAW_API_BASE
+    : `${RAW_API_BASE}/api`
+  : '/api';
 const DEFAULT_TIMEOUT_MS = 8000;
 
 export class ApiError extends Error {
@@ -104,10 +109,11 @@ type RequestOptions = {
   body?: unknown;
   signal?: AbortSignal;
   timeoutMs?: number;
+  headers?: Record<string, string>;
 };
 
 async function request<T>(path: string, options: RequestOptions): Promise<T> {
-  const headers: Record<string, string> = {};
+  const headers: Record<string, string> = { ...(options.headers ?? {}) };
   if (options.body !== undefined) headers['Content-Type'] = 'application/json';
   if (authToken) headers.Authorization = `Bearer ${authToken}`;
 
@@ -178,8 +184,8 @@ export const api = {
   get: <T>(path: string, signal?: AbortSignal, timeoutMs?: number) =>
     request<T>(path, { method: 'GET', signal, timeoutMs }),
 
-  post: <T>(path: string, body?: unknown, timeoutMs?: number) =>
-    request<T>(path, { method: 'POST', body, timeoutMs }),
+  post: <T>(path: string, body?: unknown, timeoutMs?: number, headers?: Record<string, string>) =>
+    request<T>(path, { method: 'POST', body, timeoutMs, headers }),
 
   put: <T>(path: string, body?: unknown) => request<T>(path, { method: 'PUT', body }),
 

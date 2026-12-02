@@ -58,7 +58,7 @@ export function EvolutionChart({ series }: { series: EvolutionPoint[] }) {
     <div>
       <div className="mb-3 flex items-center gap-4 text-[10px] uppercase tracking-wide text-muted">
         <span className="flex items-center gap-1.5">
-          <span className="h-2 w-2 rounded-full bg-gradient-to-b from-emerald-300 to-emerald-500 shadow-[0_0_8px_rgba(212,175,55,0.7)]" />
+          <span className="h-2 w-2 rounded-full bg-gradient-to-b from-emerald-300 to-emerald-500 shadow-[0_0_8px_rgba(255,255,255,0.18)]" />
           Entradas
         </span>
         <span className="flex items-center gap-1.5">
@@ -94,7 +94,7 @@ export function EvolutionChart({ series }: { series: EvolutionPoint[] }) {
               x2={WIDTH - PADDING_X}
               y1={y}
               y2={y}
-              stroke="rgba(212,175,55, 0.08)"
+              stroke="rgba(255,255,255,0.18)"
               strokeWidth={1}
               strokeDasharray="2 4"
             />
@@ -105,7 +105,7 @@ export function EvolutionChart({ series }: { series: EvolutionPoint[] }) {
           x2={WIDTH - PADDING_X}
           y1={BASELINE_Y}
           y2={BASELINE_Y}
-          stroke="rgba(212,175,55, 0.18)"
+          stroke="rgba(255,255,255,0.18)"
           strokeWidth={1}
         />
 
@@ -185,21 +185,21 @@ export function EvolutionChart({ series }: { series: EvolutionPoint[] }) {
       </svg>
 
       <div className="glass-soft mt-2 grid grid-cols-2 gap-x-4 gap-y-3 p-3.5">
-        <div className="col-span-2 flex items-baseline justify-between border-b border-[#D4AF37]/[0.08] pb-2">
-          <span className="text-xs font-semibold text-mint-100">{monthLabel(active.month)}</span>
+        <div className="col-span-2 flex items-baseline justify-between border-b border-[#E3D9CC]/35/[0.08] pb-2">
+          <span className="text-xs font-semibold text-[var(--text-primary)]">{monthLabel(active.month)}</span>
           <span
             className={cn(
               'tabular text-xs font-semibold',
-              active.netBalanceCents >= 0 ? 'text-[#FDE68A]' : 'text-coral-300',
+              active.netBalanceCents >= 0 ? 'text-[var(--text-primary)]' : 'text-[#F47791]',
             )}
           >
             saldo {formatBRL(active.netBalanceCents)}
           </span>
         </div>
-        <Metric label="Entradas" value={active.incomeCents} tone="text-[#FDE68A]" />
-        <Metric label="Saídas gerais" value={active.generalExpenseCents} tone="text-mint-100" />
-        <Metric label="Cartões" value={active.cardsExpenseCents} tone="text-mint-100" />
-        <Metric label="Saídas totais" value={active.totalExpenseCents} tone="text-coral-300" />
+        <Metric label="Entradas" value={active.incomeCents} tone="text-[var(--text-primary)]" />
+        <Metric label="Saídas gerais" value={active.generalExpenseCents} tone="text-[var(--text-primary)]" />
+        <Metric label="Cartões" value={active.cardsExpenseCents} tone="text-[var(--text-primary)]" />
+        <Metric label="Saídas totais" value={active.totalExpenseCents} tone="text-[#F47791]" />
       </div>
     </div>
   );

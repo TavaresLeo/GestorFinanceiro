@@ -35,8 +35,8 @@ export function TransactionList({
               className={cn(
                 'flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl border',
                 isIncome
-                  ? 'border-[#D4AF37]/20 bg-[#D4AF37]/10 text-[#FDE68A]'
-                  : 'border-coral-400/20 bg-coral-500/10 text-coral-300',
+                  ? 'border-[#FFBE5A]/20 bg-[#2D2014]/75 text-[var(--text-primary)]'
+                  : 'border-coral-400/20 bg-coral-500/10 text-[#F47791]',
               )}
             >
               {isIncome ? (
@@ -47,7 +47,7 @@ export function TransactionList({
             </span>
 
             <div className="min-w-0 flex-1">
-              <p className="truncate text-sm font-semibold tracking-tight text-mint-50">
+              <p className="truncate text-sm font-semibold tracking-tight text-[var(--text-primary)]">
                 {item.description}
               </p>
               <p className="mt-0.5 flex flex-wrap items-center gap-x-1.5 gap-y-1 truncate text-[11px] text-muted">
@@ -55,7 +55,7 @@ export function TransactionList({
                 <span className="text-emerald-500/40">·</span>
                 <span>{formatDateBR(item.occurredOn)}</span>
                 {item.isFixed ? (
-                  <span className="badge border border-[#D4AF37]/20 bg-[#D4AF37]/[0.07] px-1.5 py-0 text-[9px] uppercase tracking-wide text-[#FDE68A]/80">
+                  <span className="badge border border-[#FFBE5A]/20 bg-gradient-to-r from-[#FFB52E] to-[#F59E0B]/[0.07] px-1.5 py-0 text-[9px] uppercase tracking-wide text-[var(--text-muted)]">
                     Fixa
                   </span>
                 ) : null}
@@ -66,7 +66,7 @@ export function TransactionList({
               <span
                 className={cn(
                   'tabular text-sm font-semibold',
-                  isIncome ? 'text-[#FDE68A]' : 'text-mint-50',
+                  isIncome ? 'text-[var(--text-primary)]' : 'text-[var(--text-primary)]',
                 )}
               >
                 {isIncome ? '+' : '−'} {formatBRL(item.amountCents).replace('R$', '').trim()}
@@ -86,7 +86,7 @@ export function TransactionList({
                   className={cn(
                     'badge border transition duration-200 disabled:opacity-40',
                     isPaid
-                      ? 'border-[#D4AF37]/25 bg-[#D4AF37]/10 text-[#FDE68A] hover:bg-[#D4AF37]/20'
+                      ? 'border-[#FFBE5A]/20 bg-[#2D2014]/75 text-[var(--text-primary)] hover:bg-[#3A2919]/80'
                       : 'border-gold-400/25 bg-gold-400/10 text-gold-300 hover:bg-gold-400/20',
                   )}
                 >

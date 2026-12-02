@@ -94,77 +94,89 @@ export function OfflineSyncProvider({ children }: { children: ReactNode }) {
       if (statusRef.current !== 'unlocked') return;
       if (syncingRef.current) return;
 
-      syncingRef.current = true;
-      setIsSyncing(true);
+      const runSync = async () => {
+        syncingRef.current = true;
+        setIsSyncing(true);
 
-      let syncedCount = 0;
-      let brokeOnNetworkError = false;
+        let syncedCount = 0;
+        let brokeOnNetworkError = false;
 
-      try {
-        const items = await listOutbox().catch(() => [] as OutboxItem[]);
+        try {
+          const items = await listOutbox().catch(() => [] as OutboxItem[]);
 
-        if (items.length === 0) {
-          if (manual || !isServerOnline()) {
+          if (items.length === 0) {
+            if (manual || !isServerOnline()) {
+              try {
+                await api.get('/health', undefined, 4000);
+                setServerOnline(true);
+                notifySyncCompleted();
+                if (manual) show('Conexão com o PC restabelecida.', 'success');
+              } catch (err) {
+                if (isNetworkError(err)) {
+                  setServerOnline(false);
+                  if (manual) show('Servidor ainda offline.', 'info');
+                }
+              }
+            }
+            return;
+          }
+
+          for (const item of items) {
+            const apiPath = item.url.startsWith('/api') ? item.url.slice(4) : item.url;
             try {
-              await api.get('/health', undefined, 4000);
-              setServerOnline(true);
-              notifySyncCompleted();
-              if (manual) show('Conexão com o PC restabelecida.', 'success');
+              await api.post(apiPath, item.body, 8000, { 'X-Idempotency-Key': item.id });
+              await removeOutbox(item.id);
+              syncedCount += 1;
             } catch (err) {
               if (isNetworkError(err)) {
+                brokeOnNetworkError = true;
                 setServerOnline(false);
-                if (manual) show('Servidor ainda offline.', 'info');
-              }
-            }
-          }
-          return;
-        }
-
-        for (const item of items) {
-          const apiPath = item.url.startsWith('/api') ? item.url.slice(4) : item.url;
-          try {
-            await api.post(apiPath, item.body, 8000);
-            await removeOutbox(item.id);
-            syncedCount += 1;
-          } catch (err) {
-            if (isNetworkError(err)) {
-              brokeOnNetworkError = true;
-              setServerOnline(false);
-              if (manual) show('Servidor inacessível · itens mantidos na fila.', 'info');
-              break;
-            }
-            if (err instanceof ApiError) {
-              if (err.status === 401) {
+                if (manual) show('Servidor inacessível · itens mantidos na fila.', 'info');
                 break;
               }
-              if (err.status >= 400 && err.status < 500) {
-                await removeOutbox(item.id);
-                show(err.message, 'error');
-                continue;
+              if (err instanceof ApiError) {
+                if (err.status === 401) {
+                  break;
+                }
+                if (err.status >= 400 && err.status < 500) {
+                  await removeOutbox(item.id);
+                  show(err.message, 'error');
+                  continue;
+                }
               }
+              break;
             }
-            break;
+          }
+        } finally {
+          syncingRef.current = false;
+          setIsSyncing(false);
+
+          const remaining = await listOutbox().catch(() => [] as OutboxItem[]);
+          setPendingItems(remaining);
+
+          if (syncedCount > 0) {
+            if (!brokeOnNetworkError) {
+              setServerOnline(true);
+            }
+            notifySyncCompleted();
+            show(
+              syncedCount === 1
+                ? '1 lançamento sincronizado com o PC.'
+                : `${syncedCount} lançamentos sincronizados com o PC.`,
+              'success',
+            );
           }
         }
-      } finally {
-        syncingRef.current = false;
-        setIsSyncing(false);
+      };
 
-        const remaining = await listOutbox().catch(() => [] as OutboxItem[]);
-        setPendingItems(remaining);
-
-        if (syncedCount > 0) {
-          if (!brokeOnNetworkError) {
-            setServerOnline(true);
-          }
-          notifySyncCompleted();
-          show(
-            syncedCount === 1
-              ? '1 lançamento sincronizado com o PC.'
-              : `${syncedCount} lançamentos sincronizados com o PC.`,
-            'success',
-          );
-        }
+      const locks = typeof navigator !== 'undefined' ? navigator.locks : undefined;
+      if (locks && typeof locks.request === 'function') {
+        await locks.request('financas-outbox-sync', { ifAvailable: true }, async (lock) => {
+          if (!lock) return;
+          await runSync();
+        });
+      } else {
+        await runSync();
       }
     },
     [show],

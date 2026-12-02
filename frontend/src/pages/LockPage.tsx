@@ -79,23 +79,23 @@ export function LockPage() {
       {/* Aura esmeralda do cofre */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute -top-40 left-1/2 h-96 w-96 -translate-x-1/2 rounded-full bg-[#D4AF37]/10 blur-3xl"
+        className="pointer-events-none absolute -top-40 left-1/2 h-96 w-96 -translate-x-1/2 rounded-full bg-[#FFB52E]/12 blur-3xl"
       />
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-x-0 top-0 h-64 bg-[radial-gradient(circle_at_50%_0%,rgba(212,175,55,0.14),transparent_70%)]"
+        className="pointer-events-none absolute inset-x-0 top-0 h-64 bg-[radial-gradient(circle_at_50%_0%,rgba(255,181,46,0.14),transparent_70%)]"
       />
 
       <div className="relative flex flex-col items-center">
-        <div className="animate-halo absolute -inset-6 rounded-full bg-[#D4AF37]/10 blur-2xl" aria-hidden="true" />
-        <div className="relative mb-6 flex h-24 w-24 items-center justify-center rounded-full border border-[#D4AF37]/30 bg-[#D4AF37]/10 shadow-[0_0_70px_-12px_rgba(212,175,55,0.7)] ring-1 ring-[#D4AF37]/30">
-          <span className="absolute inset-2 rounded-full border border-[#D4AF37]/15" aria-hidden="true" />
-          <ShieldIcon className="h-9 w-9 text-[#FDE68A]" strokeWidth={1.4} />
+        <div className="animate-halo absolute -inset-6 rounded-full bg-[#FFB52E]/10 blur-2xl" aria-hidden="true" />
+        <div className="relative mb-6 flex h-24 w-24 items-center justify-center rounded-full border border-[#FFBE5A]/30 bg-[#2D2014]/75 shadow-[0_8px_32px_rgba(0,0,0,0.45),0_0_48px_-12px_rgba(255,181,46,0.45)] backdrop-blur-md">
+          <span className="absolute inset-2 rounded-full border border-[#FFBE5A]/20" aria-hidden="true" />
+          <ShieldIcon className="h-9 w-9 text-[#FFB52E]" strokeWidth={1.4} />
         </div>
 
-        <p className="text-[9px] uppercase tracking-[0.34em] text-[#D4AF37]/70">Cofre digital</p>
-        <h1 className="mt-2 text-2xl font-bold tracking-tight text-mint-50">Finanças</h1>
-        <p className="mt-1 text-sm text-muted">Digite seu PIN para desbloquear</p>
+        <p className="text-[9px] uppercase tracking-[0.34em] text-[#FFD580]/80">Cofre digital</p>
+        <h1 className="mt-2 text-2xl font-bold tracking-tight text-[#F5F0E8]">Finanças</h1>
+        <p className="mt-1 text-sm text-[#A9A198]">Digite seu PIN para desbloquear</p>
 
         {showOfflineBadge ? (
           <span className="badge mt-3 border border-gold-400/25 bg-gold-400/10 px-2.5 py-1 text-[11px] text-gold-300">

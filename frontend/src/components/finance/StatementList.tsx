@@ -24,12 +24,12 @@ export function StatementList({ items, busyId, onToggleStatus }: StatementListPr
             key={item.id}
             className={cn('flex items-center gap-3 px-4 py-3.5', isPendingSync && 'bg-gold-400/[0.03]')}
           >
-            <span className="tabular flex h-9 min-w-[3.25rem] shrink-0 items-center justify-center rounded-xl border border-[#D4AF37]/20 bg-[#D4AF37]/[0.07] px-2 font-mono text-[10px] font-medium text-emerald-200">
+            <span className="tabular flex h-9 min-w-[3.25rem] shrink-0 items-center justify-center rounded-xl border border-[#FFBE5A]/20 bg-gradient-to-r from-[#FFB52E] to-[#F59E0B]/[0.07] px-2 font-mono text-[10px] font-medium text-emerald-200">
               {item.installmentNumber}/{item.installmentsTotal}
             </span>
 
             <div className="min-w-0 flex-1">
-              <p className="truncate text-sm font-semibold tracking-tight text-mint-50">
+              <p className="truncate text-sm font-semibold tracking-tight text-[var(--text-primary)]">
                 {item.description}
               </p>
               <p className="mt-0.5 truncate text-[11px] text-muted">
@@ -45,7 +45,7 @@ export function StatementList({ items, busyId, onToggleStatus }: StatementListPr
               </p>
             </div>
 
-            <span className="tabular shrink-0 text-sm font-semibold text-mint-50">
+            <span className="tabular shrink-0 text-sm font-semibold text-[var(--text-primary)]">
               {formatBRL(item.amountCents).replace('R$', '').trim()}
             </span>
 
@@ -63,7 +63,7 @@ export function StatementList({ items, busyId, onToggleStatus }: StatementListPr
                 className={cn(
                   'badge shrink-0 border transition duration-200 disabled:opacity-40',
                   isPaid
-                    ? 'border-[#D4AF37]/25 bg-[#D4AF37]/10 text-[#FDE68A] hover:bg-[#D4AF37]/20'
+                    ? 'border-[#FFBE5A]/20 bg-[#2D2014]/75 text-[var(--text-primary)] hover:bg-[#3A2919]/80'
                     : 'border-gold-400/25 bg-gold-400/10 text-gold-300 hover:bg-gold-400/20',
                 )}
               >

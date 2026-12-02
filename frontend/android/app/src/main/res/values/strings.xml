@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Finance Control</string>
+    <string name="title_activity_main">Finance Control</string>
+    <string name="package_name">br.com.leonardo.financecontrol</string>
+    <string name="custom_url_scheme">br.com.leonardo.financecontrol</string>
+</resources>

@@ -1,19 +1,20 @@
 import { getEnv } from '../config/env.js';
 import type { Db } from '../db/connection.js';
 import { fetchFiiQuotes } from '../lib/investment-math.js';
+import { sanitizeHttpsUrl } from '../shared/url.js';
 import { getBcbIndicators } from './bcb.service.js';
 
 const FETCH_TIMEOUT_MS = 5000;
 const USER_AGENT = 'Mozilla/5.0 (compatible; FinancasApp/3.1)';
 
 const CACHE_KEYS = {
-  indices: 'market_radar_indices_v3',
+  indices: 'market_radar_indices_v4',
   crypto: 'market_radar_crypto_v1',
   tesouro: 'market_radar_tesouro_v1',
   fiis: 'market_radar_fiis_v2',
   currencies: 'market_radar_currencies_v2',
   b3: 'market_radar_b3_v1',
-  usStocks: 'market_radar_us_stocks_v1',
+  usStocks: 'market_radar_us_stocks_v2',
   quarterlyTrend: 'market_radar_trend_3m_v1',
 } as const;
 
@@ -36,6 +37,7 @@ export type GlobalIndexQuote = {
   changePercent: number;
   isOpen: boolean;
   currency: string;
+  infoUrl: string;
   unavailable?: boolean;
 };
 
@@ -113,7 +115,7 @@ export type UsStockQuote = {
   ticker: string;
   name: string;
   exchange: 'NASDAQ' | 'NYSE';
-  indexTag: 'Nasdaq / S&P 500' | 'S&P 500';
+  indexTag: 'Dow Jones / Nasdaq' | 'Dow Jones / S&P 500' | 'Nasdaq / S&P 500' | 'S&P 500';
   priceUsd: number;
   changePercent: number;
   volume: number;
@@ -340,6 +342,7 @@ const INDEX_DEFINITIONS = [
     timeZone: 'America/Sao_Paulo',
     open: [10, 0] as const,
     close: [17, 55] as const,
+    infoUrl: 'https://br.tradingview.com/symbols/BMFBOVESPA-IBOV/',
   },
   {
     symbol: '^GSPC',
@@ -348,6 +351,7 @@ const INDEX_DEFINITIONS = [
     timeZone: 'America/New_York',
     open: [9, 30] as const,
     close: [16, 0] as const,
+    infoUrl: 'https://br.tradingview.com/symbols/SP-SPX/',
   },
   {
     symbol: '^IXIC',
@@ -356,6 +360,16 @@ const INDEX_DEFINITIONS = [
     timeZone: 'America/New_York',
     open: [9, 30] as const,
     close: [16, 0] as const,
+    infoUrl: 'https://br.tradingview.com/symbols/NASDAQ-IXIC/',
+  },
+  {
+    symbol: '^DJI',
+    name: 'Dow Jones',
+    region: 'EUA',
+    timeZone: 'America/New_York',
+    open: [9, 30] as const,
+    close: [16, 0] as const,
+    infoUrl: 'https://br.tradingview.com/symbols/DJ-DJI/',
   },
   {
     symbol: '^STOXX50E',
@@ -364,6 +378,7 @@ const INDEX_DEFINITIONS = [
     timeZone: 'Europe/Berlin',
     open: [9, 0] as const,
     close: [17, 30] as const,
+    infoUrl: 'https://br.tradingview.com/symbols/TVC-SX5E/',
   },
   {
     symbol: '^FTSE',
@@ -372,6 +387,7 @@ const INDEX_DEFINITIONS = [
     timeZone: 'Europe/London',
     open: [8, 0] as const,
     close: [16, 30] as const,
+    infoUrl: 'https://br.tradingview.com/symbols/TVC-UKX/',
   },
   {
     symbol: '^N225',
@@ -380,6 +396,7 @@ const INDEX_DEFINITIONS = [
     timeZone: 'Asia/Tokyo',
     open: [9, 0] as const,
     close: [15, 0] as const,
+    infoUrl: 'https://br.tradingview.com/symbols/TVC-NI225/',
   },
   {
     symbol: '000001.SS',
@@ -388,6 +405,7 @@ const INDEX_DEFINITIONS = [
     timeZone: 'Asia/Shanghai',
     open: [9, 30] as const,
     close: [15, 0] as const,
+    infoUrl: 'https://br.tradingview.com/symbols/SSE-000001/',
   },
   {
     symbol: '^STI',
@@ -396,6 +414,7 @@ const INDEX_DEFINITIONS = [
     timeZone: 'Asia/Singapore',
     open: [9, 0] as const,
     close: [17, 0] as const,
+    infoUrl: 'https://br.tradingview.com/symbols/SGX-STI/',
   },
   {
     symbol: '^FCHI',
@@ -404,6 +423,7 @@ const INDEX_DEFINITIONS = [
     timeZone: 'Europe/Paris',
     open: [9, 0] as const,
     close: [17, 30] as const,
+    infoUrl: 'https://br.tradingview.com/symbols/EURONEXT-PX1/',
   },
   {
     symbol: '^GDAXI',
@@ -412,6 +432,7 @@ const INDEX_DEFINITIONS = [
     timeZone: 'Europe/Berlin',
     open: [9, 0] as const,
     close: [17, 30] as const,
+    infoUrl: 'https://br.tradingview.com/symbols/XETR-DAX/',
   },
   {
     symbol: '^GSPTSE',
@@ -420,6 +441,7 @@ const INDEX_DEFINITIONS = [
     timeZone: 'America/Toronto',
     open: [9, 30] as const,
     close: [16, 0] as const,
+    infoUrl: 'https://br.tradingview.com/symbols/TSX-TSX/',
   },
   {
     symbol: '^NSEI',
@@ -428,6 +450,7 @@ const INDEX_DEFINITIONS = [
     timeZone: 'Asia/Kolkata',
     open: [9, 15] as const,
     close: [15, 30] as const,
+    infoUrl: 'https://br.tradingview.com/symbols/NSE-NIFTY/',
   },
   {
     symbol: 'IMOEX.ME',
@@ -436,6 +459,7 @@ const INDEX_DEFINITIONS = [
     timeZone: 'Europe/Moscow',
     open: [10, 0] as const,
     close: [18, 50] as const,
+    infoUrl: 'https://br.tradingview.com/symbols/MOEX-IMOEX/',
   },
 ] as const;
 
@@ -448,6 +472,7 @@ const REGIONAL_SOUTH_AMERICA_INDICES = [
     open: [10, 0] as const,
     close: [17, 0] as const,
     currency: 'UYU',
+    infoUrl: 'https://www.bolsadevalores.com.uy/',
   },
   {
     symbol: 'ASU',
@@ -457,6 +482,7 @@ const REGIONAL_SOUTH_AMERICA_INDICES = [
     open: [9, 30] as const,
     close: [16, 30] as const,
     currency: 'PYG',
+    infoUrl: 'https://www.bolsadevalores.com.py/',
   },
 ] as const;
 
@@ -472,6 +498,7 @@ async function fetchGlobalIndices(): Promise<GlobalIndexQuote[]> {
         changePercent: quote.changePercent,
         isOpen: isExchangeOpen(def.timeZone, def.open[0], def.open[1], def.close[0], def.close[1]),
         currency: quote.currency,
+        infoUrl: sanitizeHttpsUrl(def.infoUrl) ?? 'https://br.tradingview.com/markets/indices/',
       };
     }),
   );
@@ -494,6 +521,7 @@ async function fetchGlobalIndices(): Promise<GlobalIndexQuote[]> {
       changePercent: 0,
       isOpen: isExchangeOpen(reg.timeZone, reg.open[0], reg.open[1], reg.close[0], reg.close[1]),
       currency: reg.currency,
+      infoUrl: sanitizeHttpsUrl(reg.infoUrl) ?? 'https://br.tradingview.com/markets/indices/',
       unavailable: true,
     });
   }
@@ -648,9 +676,10 @@ const POPULAR_FIIS = [
 function buildFiiBuyUrl(ticker: string, infoUrl: string): string {
   const template = getEnv().BROKER_BUY_URL_TEMPLATE;
   if (!template) return infoUrl;
-  return template
+  const candidate = template
     .replaceAll('{ticker}', ticker.toLowerCase())
     .replaceAll('{TICKER}', ticker.toUpperCase());
+  return sanitizeHttpsUrl(candidate) ?? infoUrl;
 }
 
 async function fetchPopularFiis(): Promise<FiiRadarItem[]> {
@@ -959,23 +988,25 @@ export async function fetchB3Radar(
 const US_TOP_STOCKS_DEFS: ReadonlyArray<{
   ticker: string;
   exchange: 'NASDAQ' | 'NYSE';
-  indexTag: 'Nasdaq / S&P 500' | 'S&P 500';
+  indexTag: 'Dow Jones / Nasdaq' | 'Dow Jones / S&P 500' | 'Nasdaq / S&P 500' | 'S&P 500';
 }> = [
-  { ticker: 'AAPL', exchange: 'NASDAQ', indexTag: 'Nasdaq / S&P 500' },
-  { ticker: 'MSFT', exchange: 'NASDAQ', indexTag: 'Nasdaq / S&P 500' },
-  { ticker: 'NVDA', exchange: 'NASDAQ', indexTag: 'Nasdaq / S&P 500' },
+  { ticker: 'AAPL', exchange: 'NASDAQ', indexTag: 'Dow Jones / Nasdaq' },
+  { ticker: 'MSFT', exchange: 'NASDAQ', indexTag: 'Dow Jones / Nasdaq' },
+  { ticker: 'NVDA', exchange: 'NASDAQ', indexTag: 'Dow Jones / Nasdaq' },
+  { ticker: 'AMZN', exchange: 'NASDAQ', indexTag: 'Dow Jones / Nasdaq' },
   { ticker: 'GOOGL', exchange: 'NASDAQ', indexTag: 'Nasdaq / S&P 500' },
-  { ticker: 'AMZN', exchange: 'NASDAQ', indexTag: 'Nasdaq / S&P 500' },
   { ticker: 'META', exchange: 'NASDAQ', indexTag: 'Nasdaq / S&P 500' },
   { ticker: 'TSLA', exchange: 'NASDAQ', indexTag: 'Nasdaq / S&P 500' },
   { ticker: 'AVGO', exchange: 'NASDAQ', indexTag: 'Nasdaq / S&P 500' },
   { ticker: 'NFLX', exchange: 'NASDAQ', indexTag: 'Nasdaq / S&P 500' },
   { ticker: 'AMD', exchange: 'NASDAQ', indexTag: 'Nasdaq / S&P 500' },
+  { ticker: 'JPM', exchange: 'NYSE', indexTag: 'Dow Jones / S&P 500' },
+  { ticker: 'V', exchange: 'NYSE', indexTag: 'Dow Jones / S&P 500' },
+  { ticker: 'WMT', exchange: 'NYSE', indexTag: 'Dow Jones / S&P 500' },
+  { ticker: 'UNH', exchange: 'NYSE', indexTag: 'Dow Jones / S&P 500' },
+  { ticker: 'GS', exchange: 'NYSE', indexTag: 'Dow Jones / S&P 500' },
   { ticker: 'BRK-B', exchange: 'NYSE', indexTag: 'S&P 500' },
   { ticker: 'LLY', exchange: 'NYSE', indexTag: 'S&P 500' },
-  { ticker: 'JPM', exchange: 'NYSE', indexTag: 'S&P 500' },
-  { ticker: 'V', exchange: 'NYSE', indexTag: 'S&P 500' },
-  { ticker: 'WMT', exchange: 'NYSE', indexTag: 'S&P 500' },
 ];
 
 /**

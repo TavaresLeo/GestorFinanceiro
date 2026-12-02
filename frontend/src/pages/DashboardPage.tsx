@@ -18,6 +18,7 @@ import {
 import { monthLabel, addMonths } from '../lib/dates';
 import { formatBRL } from '../lib/money';
 import { SummaryCards } from '../components/finance/SummaryCards';
+import { DailyExpensesChecklist } from '../components/finance/DailyExpensesChecklist';
 import { BudgetsSection } from '../components/finance/BudgetsSection';
 import { FlowFilterTabs, type FlowFilter } from '../components/finance/FlowFilterTabs';
 import { TransactionList } from '../components/finance/TransactionList';
@@ -174,6 +175,13 @@ export function DashboardPage() {
       <div className="space-y-4 xl:col-span-5">
         <SummaryCards report={mergedReport} />
 
+        <DailyExpensesChecklist
+          onConsolidated={() => {
+            report.reload();
+            transactions.reload();
+          }}
+        />
+
         <div className="grid grid-cols-2 gap-2">
           <Button onClick={() => setFormOpen(true)}>
             <PlusIcon className="h-4 w-4" />
@@ -190,10 +198,10 @@ export function DashboardPage() {
         {hasAnyTransaction ? (
           <div className="glass-soft flex items-center justify-between px-4 py-3">
             <span className="flex items-center gap-2 text-[11px] uppercase tracking-wide text-muted">
-              <CreditCardIcon className="h-4 w-4 text-[#D4AF37]/70" />
+              <CreditCardIcon className="h-4 w-4 text-[var(--text-muted)]" />
               Cartões neste mês
             </span>
-            <span className="tabular text-sm font-semibold text-mint-100">
+            <span className="tabular text-sm font-semibold text-[var(--text-primary)]">
               {formatBRL(mergedReport?.cardsTotalCents ?? 0)}
             </span>
           </div>
@@ -202,7 +210,7 @@ export function DashboardPage() {
 
       <div className="space-y-4 xl:col-span-7">
         <div className="flex items-center justify-between gap-2 pt-1 xl:pt-0">
-          <h2 className="text-sm font-semibold tracking-tight text-mint-50">Lançamentos</h2>
+          <h2 className="text-sm font-semibold tracking-tight text-[var(--text-primary)]">Lançamentos</h2>
           <span className="text-[11px] text-muted">{monthLabel(month)}</span>
         </div>
 
@@ -213,7 +221,7 @@ export function DashboardPage() {
             <p className="px-4 py-10 text-center text-sm text-muted">Carregando lançamentos…</p>
           ) : filtered.length === 0 ? (
             <div className="px-4 py-10 text-center">
-              <p className="text-sm text-mint-100">
+              <p className="text-sm text-[var(--text-primary)]">
                 {items.length === 0
                   ? `Nenhum lançamento em ${monthLabel(month)}.`
                   : 'Nenhum lançamento neste filtro.'}

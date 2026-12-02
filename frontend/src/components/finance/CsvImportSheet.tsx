@@ -119,8 +119,8 @@ export function CsvImportSheet({ cardId, cardName, categories, onImported }: Csv
   if (step === 'upload') {
     return (
       <div className="space-y-4">
-        <p className="rounded-xl border border-[#D4AF37]/10 bg-white/[0.02] px-3.5 py-2.5 text-xs text-muted">
-          Fatura de <span className="font-semibold text-mint-100">{cardName}</span>. Nada é lançado
+        <p className="rounded-xl border border-[#FFBE5A]/20 bg-white/[0.02] px-3.5 py-2.5 text-xs text-muted">
+          Fatura de <span className="font-semibold text-[var(--text-primary)]">{cardName}</span>. Nada é lançado
           antes de você revisar as compras.
         </p>
 
@@ -133,7 +133,7 @@ export function CsvImportSheet({ cardId, cardName, categories, onImported }: Csv
             type="file"
             accept=".csv,text/csv"
             onChange={(event) => void handleFile(event)}
-            className="block w-full cursor-pointer rounded-xl border border-[#D4AF37]/20 bg-[#1A1410] px-3 py-2.5 text-xs text-muted file:mr-3 file:rounded-lg file:border-0 file:bg-[#D4AF37]/15 file:px-3 file:py-1.5 file:text-xs file:font-semibold file:text-[#FDE68A]"
+            className="block w-full cursor-pointer rounded-xl border border-[#FFBE5A]/20 bg-[#17120D]/80 px-3 py-2.5 text-xs text-muted file:mr-3 file:rounded-lg file:border-0 file:bg-[#2D2014]/75 file:px-3 file:py-1.5 file:text-xs file:font-semibold file:text-[var(--text-primary)]"
           />
           {fileName ? (
             <p className="mt-1.5 text-[11px] text-muted">Arquivo lido: {fileName}</p>
@@ -195,8 +195,8 @@ export function CsvImportSheet({ cardId, cardName, categories, onImported }: Csv
               className={cn(
                 'rounded-xl border px-3 py-2.5 transition',
                 row.selected
-                  ? 'border-[#D4AF37]/30 bg-[#D4AF37]/[0.05]'
-                  : 'border-[#D4AF37]/10 bg-white/[0.01] opacity-70',
+                  ? 'border-[#FFBE5A]/20 bg-gradient-to-r from-[#FFB52E] to-[#F59E0B]/[0.05]'
+                  : 'border-[#FFBE5A]/20 bg-white/[0.01] opacity-70',
               )}
             >
               <div className="flex items-start gap-2.5">
@@ -212,10 +212,10 @@ export function CsvImportSheet({ cardId, cardName, categories, onImported }: Csv
 
                 <div className="min-w-0 flex-1">
                   <div className="flex items-start justify-between gap-2">
-                    <p className="truncate text-sm font-semibold text-mint-100">
+                    <p className="truncate text-sm font-semibold text-[var(--text-primary)]">
                       {row.description}
                     </p>
-                    <p className="tabular shrink-0 text-sm font-semibold text-mint-50">
+                    <p className="tabular shrink-0 text-sm font-semibold text-[var(--text-primary)]">
                       {formatBRL(row.totalCents)}
                     </p>
                   </div>

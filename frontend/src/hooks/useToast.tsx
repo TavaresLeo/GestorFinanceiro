@@ -17,13 +17,13 @@ type ToastValue = {
 const ToastContext = createContext<ToastValue | null>(null);
 
 const TONE_STYLES: Record<ToastTone, string> = {
-  success: 'border-[#D4AF37]/30 bg-[#16110D]/95 text-mint-100',
-  error: 'border-coral-400/30 bg-[#1A0F12]/95 text-coral-300',
-  info: 'border-[#D4AF37]/20 bg-[#16110D]/95 text-mint-200',
+  success: 'border-[#FFBE5A]/20 bg-[#2D2014]/75 text-[var(--text-primary)]',
+  error: 'border-coral-400/30 bg-[#1A0F12]/95 text-[#F47791]',
+  info: 'border-[#FFBE5A]/20 bg-[#2D2014]/75 text-mint-200',
 };
 
 const TONE_DOT: Record<ToastTone, string> = {
-  success: 'bg-[#D4AF37] shadow-[0_0_10px_rgba(212,175,55,0.9)]',
+  success: 'bg-gradient-to-r from-[#FFB52E] to-[#F59E0B] shadow-[0_0_10px_rgba(255,255,255,0.18)]',
   error: 'bg-coral-400 shadow-[0_0_10px_rgba(251,113,133,0.9)]',
   info: 'bg-gold-400 shadow-[0_0_10px_rgba(251,191,36,0.9)]',
 };
@@ -52,7 +52,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
             key={toast.id}
             role="status"
             className={cn(
-              'animate-toast-in pointer-events-auto flex w-full max-w-sm items-start gap-2.5 rounded-2xl border px-4 py-3 text-sm font-medium shadow-glass backdrop-blur-xl',
+              'animate-toast-in pointer-events-auto flex w-full max-w-sm items-start gap-2.5 rounded-2xl border px-4 py-3 text-sm font-medium shadow-glass backdrop-blur-md',
               TONE_STYLES[toast.tone],
             )}
           >

@@ -8,8 +8,8 @@ type Tone = { bar: string; text: string; pill: string; label: string };
 const TONES: Record<BudgetStatus, Tone> = {
   ok: {
     bar: 'bg-gradient-to-r from-emerald-600 via-emerald-500 to-emerald-300',
-    text: 'text-[#FDE68A]',
-    pill: 'border border-[#D4AF37]/20 bg-[#D4AF37]/10 text-[#FDE68A]',
+    text: 'text-[var(--text-primary)]',
+    pill: 'border border-[#FFBE5A]/20 bg-[#2D2014]/75 text-[var(--text-primary)]',
     label: 'Dentro do teto',
   },
   warning: {
@@ -20,8 +20,8 @@ const TONES: Record<BudgetStatus, Tone> = {
   },
   exceeded: {
     bar: 'bg-gradient-to-r from-coral-500 to-coral-300',
-    text: 'text-coral-300',
-    pill: 'border border-coral-400/25 bg-coral-500/10 text-coral-300',
+    text: 'text-[#F47791]',
+    pill: 'border border-coral-400/25 bg-coral-500/10 text-[#F47791]',
     label: 'Estourou',
   },
 };
@@ -60,7 +60,7 @@ export function BudgetProgressList({
             <div className="flex items-start justify-between gap-2">
               <div className="min-w-0">
                 <div className="flex flex-wrap items-center gap-2">
-                  <span className="truncate text-sm font-semibold tracking-tight text-mint-50">
+                  <span className="truncate text-sm font-semibold tracking-tight text-[var(--text-primary)]">
                     {item.category}
                   </span>
                   <span className={cn('badge px-2 py-0.5 text-[9px] uppercase tracking-wide', tone.pill)}>
@@ -79,7 +79,7 @@ export function BudgetProgressList({
                   onClick={() => onEdit(item)}
                   disabled={busyId === item.id}
                   aria-label={`Editar meta de ${item.category}`}
-                  className="rounded-xl p-2 text-muted transition hover:bg-[#D4AF37]/10 hover:text-mint-100 disabled:opacity-50"
+                  className="rounded-xl p-2 text-muted transition hover:bg-[#3A2919]/80 hover:text-[var(--text-primary)] disabled:opacity-50"
                 >
                   <PencilIcon className="h-4 w-4" />
                 </button>

@@ -50,8 +50,8 @@ export function PurchaseForm({ cardName, closingDay, onSubmit, submitting }: Pur
 
   return (
     <form onSubmit={handleSubmit} className="space-y-4">
-      <p className="rounded-xl border border-[#D4AF37]/10 bg-white/[0.02] px-3.5 py-2.5 text-xs text-muted">
-        Cartão <span className="font-semibold text-mint-100">{cardName}</span> · fecha dia {closingDay}
+      <p className="rounded-xl border border-[#FFBE5A]/20 bg-white/[0.02] px-3.5 py-2.5 text-xs text-muted">
+        Cartão <span className="font-semibold text-[var(--text-primary)]">{cardName}</span> · fecha dia {closingDay}
       </p>
 
       <div>
@@ -118,7 +118,7 @@ export function PurchaseForm({ cardName, closingDay, onSubmit, submitting }: Pur
             type="button"
             onClick={() => setInstallments((value) => Math.max(1, value - 1))}
             aria-label="Menos parcelas"
-            className="h-11 w-11 rounded-xl border border-[#D4AF37]/20 bg-white/[0.03] text-lg text-mint-100 transition hover:bg-[#D4AF37]/10 active:scale-95"
+            className="h-11 w-11 rounded-xl border border-[#FFBE5A]/20 bg-white/[0.03] text-lg text-[var(--text-primary)] transition hover:bg-[#3A2919]/80 active:scale-95"
           >
             −
           </button>
@@ -139,7 +139,7 @@ export function PurchaseForm({ cardName, closingDay, onSubmit, submitting }: Pur
             type="button"
             onClick={() => setInstallments((value) => Math.min(48, value + 1))}
             aria-label="Mais parcelas"
-            className="h-11 w-11 rounded-xl border border-[#D4AF37]/20 bg-white/[0.03] text-lg text-mint-100 transition hover:bg-[#D4AF37]/10 active:scale-95"
+            className="h-11 w-11 rounded-xl border border-[#FFBE5A]/20 bg-white/[0.03] text-lg text-[var(--text-primary)] transition hover:bg-[#3A2919]/80 active:scale-95"
           >
             +
           </button>

@@ -4,55 +4,63 @@ export default {
   theme: {
     extend: {
       colors: {
-        // Fundo base e superfícies do tema Sovereign Gold & Obsidian Glass.
-        midnight: '#0A0806',
-        abyss: '#120E0B',
-        glass: '#16110D',
-        espresso: '#1A1410',
-        mahogany: '#261D16',
-        mint: {
-          50: '#FAF7F2',
-          100: '#F5EFE6',
-          200: '#E8DFD1',
-          300: '#FDE68A',
-          400: '#D4AF37',
-          500: '#C59B27',
-          600: '#B45309',
-          950: '#0A0806',
+        // Design System — Âmbar Elegante
+        midnight: '#0B0907',
+        abyss: '#17120D',
+        glass: '#2D2014',
+        espresso: '#2D2014',
+        mahogany: '#3A2919',
+        amberBrand: {
+          DEFAULT: '#FFB52E',
+          soft: '#FFD580',
+          deep: '#F59E0B',
         },
-        muted: '#B8AEA2',
+        mint: {
+          50: '#F5F0E8',
+          100: '#F5F0E8',
+          200: '#E7DFD3',
+          300: '#FFD580',
+          400: '#FFB52E',
+          500: '#F59E0B',
+          600: '#D97706',
+          950: '#0B0907',
+        },
+        muted: '#A9A198',
+        income: {
+          DEFAULT: '#55DDA5',
+        },
         coral: {
-          300: '#FDA4AF',
-          400: '#FB7185',
-          500: '#F43F5E',
+          300: '#F47791',
+          400: '#F47791',
+          500: '#E15372',
         },
         gold: {
-          200: '#FEF3C7',
-          300: '#FDE68A',
-          400: '#D4AF37',
-          500: '#C59B27',
-          600: '#B45309',
+          200: '#FFE8B8',
+          300: '#FFD580',
+          400: '#FFB52E',
+          500: '#F59E0B',
+          600: '#D97706',
         },
-        // Tokens herdados atualizados para Obsidiana & Ouro.
         surface: {
-          950: '#0A0806',
-          900: '#16110D',
-          800: '#1A1410',
-          700: '#261D16',
-          600: '#3B2D22',
+          950: '#0B0907',
+          900: '#17120D',
+          800: '#241A11',
+          700: '#2D2014',
+          600: '#3A2919',
         },
         accent: {
-          400: '#D4AF37',
-          500: '#C59B27',
-          600: '#B45309',
+          400: '#FFB52E',
+          500: '#F59E0B',
+          600: '#D97706',
         },
         danger: {
-          400: '#FB7185',
-          500: '#F43F5E',
+          400: '#F47791',
+          500: '#E15372',
         },
       },
       borderRadius: {
-        xl2: '1.25rem',
+        card: '1.375rem',
+        xl2: '1.375rem',
         '4xl': '2rem',
       },
       fontFamily: {
@@ -60,13 +68,9 @@ export default {
         mono: ['"JetBrains Mono"', 'ui-monospace', 'SFMono-Regular', 'monospace'],
       },
       boxShadow: {
-        soft: '0 8px 30px -12px rgba(0, 0, 0, 0.45)',
-        glass: '0 18px 48px -24px rgba(0, 0, 0, 0.85)',
-        glow: '0 0 0 1px rgba(52, 211, 153, 0.22), 0 0 40px -12px rgba(52, 211, 153, 0.45)',
-      },
-      backgroundImage: {
-        'emerald-aura':
-          'radial-gradient(circle at 50% -10%, rgba(16, 185, 129, 0.16), transparent 65%)',
+        soft: '0 8px 32px rgba(0, 0, 0, 0.25)',
+        glass: '0 8px 32px rgba(0, 0, 0, 0.25), inset 0 1px 0 rgba(255, 255, 255, 0.04)',
+        amber: '0 8px 24px -6px rgba(255, 181, 46, 0.35)',
       },
       transitionTimingFunction: {
         smooth: 'cubic-bezier(0.22, 1, 0.36, 1)',

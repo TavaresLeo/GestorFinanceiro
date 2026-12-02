@@ -48,6 +48,8 @@ export const cardsService = {
 
   create: (payload: CardPayload) => api.post<Card>('/cards', payload),
 
+  remove: (cardId: number) => api.delete<void>(`/cards/${cardId}`),
+
   statement: (cardId: number, month: string, signal?: AbortSignal) =>
     api.get<Statement>(`/cards/${cardId}/statement?month=${month}`, signal),
 

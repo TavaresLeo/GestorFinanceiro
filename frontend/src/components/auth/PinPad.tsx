@@ -38,12 +38,12 @@ export function PinPad({
               className={cn(
                 'h-3 w-3 rounded-full border transition-all duration-200',
                 filled
-                  ? 'scale-110 border-emerald-300 bg-[#D4AF37] shadow-[0_0_14px_rgba(212,175,55,0.9)]'
+                  ? 'scale-110 border-white bg-gradient-to-r from-[#FFB52E] to-[#F59E0B] shadow-[0_0_14px_rgba(255,255,255,0.45)]'
                   : error
                     ? 'border-coral-400/70 bg-coral-500/10'
                     : current
-                      ? 'border-[#D4AF37]/70 bg-[#D4AF37]/10'
-                      : 'border-white/15 bg-white/[0.03]',
+                      ? 'border-[#E3D9CC]/60 bg-[#E3D9CC]/15'
+                      : 'border-[#FFBE5A]/20 bg-[#17120D]/80',
               )}
             />
           );
@@ -60,7 +60,7 @@ export function PinPad({
             key={digit}
             type="button"
             onClick={() => onDigit(digit)}
-            className="flex h-16 w-16 items-center justify-center rounded-full border border-white/10 bg-white/[0.04] text-2xl font-light text-mint-50 backdrop-blur transition duration-150 hover:border-[#D4AF37]/30 hover:bg-[#D4AF37]/15 active:scale-95 active:bg-[#D4AF37]/20"
+            className="flex h-16 w-16 items-center justify-center rounded-full border border-[#FFBE5A]/20 bg-[#2D2014]/75 text-2xl font-light text-[var(--text-primary)] backdrop-blur-md transition duration-150 hover:border-[#FFB52E]/45 hover:bg-[#3A2919]/80 active:scale-95"
           >
             {digit}
           </button>
@@ -71,7 +71,7 @@ export function PinPad({
           onClick={onBackspace}
           aria-label="Apagar dígito"
           disabled={value.length === 0}
-          className="flex h-16 w-16 items-center justify-center rounded-full text-muted transition hover:bg-[#D4AF37]/10 hover:text-mint-100 active:scale-95 disabled:opacity-30 disabled:hover:bg-transparent"
+          className="flex h-16 w-16 items-center justify-center rounded-full text-[var(--text-muted)] transition hover:bg-[#2D2014]/75 hover:text-[var(--text-primary)] active:scale-95 disabled:opacity-30 disabled:hover:bg-transparent"
         >
           <BackspaceIcon className="h-6 w-6" />
         </button>
@@ -79,7 +79,7 @@ export function PinPad({
         <button
           type="button"
           onClick={() => onDigit('0')}
-          className="flex h-16 w-16 items-center justify-center rounded-full border border-white/10 bg-white/[0.04] text-2xl font-light text-mint-50 backdrop-blur transition duration-150 hover:border-[#D4AF37]/30 hover:bg-[#D4AF37]/15 active:scale-95 active:bg-[#D4AF37]/20"
+          className="flex h-16 w-16 items-center justify-center rounded-full border border-[#FFBE5A]/20 bg-[#2D2014]/75 text-2xl font-light text-[var(--text-primary)] backdrop-blur-md transition duration-150 hover:border-[#FFB52E]/45 hover:bg-[#3A2919]/80 active:scale-95"
         >
           0
         </button>
@@ -89,7 +89,7 @@ export function PinPad({
           onClick={onSubmit}
           disabled={!canSubmit}
           aria-label="Entrar"
-          className="flex h-16 w-16 items-center justify-center rounded-full bg-[#D4AF37] font-semibold text-[#0A0806] shadow-[0_0_32px_-8px_rgba(212,175,55,0.85)] transition duration-150 hover:bg-[#D4AF37] active:scale-95 disabled:bg-white/[0.04] disabled:text-muted/50 disabled:shadow-none"
+          className="flex h-16 w-16 items-center justify-center rounded-full bg-gradient-to-r from-[#FFB52E] to-[#F59E0B] font-semibold text-[#0B0907] shadow-[0_6px_24px_rgba(0,0,0,0.35)] transition duration-150 hover:opacity-90 active:scale-95 disabled:bg-[#17120D]/80 disabled:text-[var(--text-muted)] disabled:shadow-none"
         >
           {submitting ? <span className="text-xs">…</span> : <ChevronRightIcon className="h-6 w-6" />}
         </button>

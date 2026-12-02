@@ -5,6 +5,24 @@
 @layer base {
   :root {
     color-scheme: dark;
+    /* Design System — Âmbar Elegante */
+    --bg-base: #0b0907;
+    --bg-secondary: #17120d;
+    --card-bg: rgba(45, 32, 20, 0.75);
+    --card-bg-hover: rgba(58, 41, 25, 0.82);
+    --card-border: rgba(255, 190, 90, 0.18);
+    --card-border-hover: rgba(255, 181, 46, 0.36);
+    --card-highlight: rgba(255, 255, 255, 0.04);
+    --amber-primary: #ffb52e;
+    --amber-soft: #ffd580;
+    --amber-deep: #f59e0b;
+    --text-primary: #f5f0e8;
+    --text-muted: #a9a198;
+    --income-green: #55dda5;
+    --expense-rose: #f47791;
+    --btn-primary-bg: #ffb52e;
+    --btn-primary-text: #0b0907;
+    --input-bg: rgba(18, 13, 9, 0.78);
   }
 
   html,
@@ -14,15 +32,19 @@
   }
 
   html {
-    background-color: #0a0806;
+    background-color: var(--bg-base);
   }
 
   body {
-    @apply bg-[#0A0806] font-sans text-[#FAF7F2] antialiased;
-    /* Obsidiana quente com brilho radial dourado e mogno. */
+    background-color: var(--bg-base);
+    color: var(--text-primary);
+    @apply font-sans antialiased;
+    /* Fundo escuro Âmbar Elegante com profundidade visual suave em tons de marrom e âmbar. */
     background-image:
-      radial-gradient(circle at 50% -10%, rgba(212, 175, 55, 0.11), transparent 65%),
-      radial-gradient(circle at 90% 110%, rgba(78, 50, 26, 0.28), transparent 60%);
+      radial-gradient(ellipse 80% 55% at 15% -5%, rgba(245, 158, 11, 0.14), transparent 62%),
+      radial-gradient(ellipse 65% 50% at 88% 12%, rgba(255, 181, 46, 0.09), transparent 58%),
+      radial-gradient(ellipse 70% 60% at 50% 105%, rgba(92, 54, 22, 0.22), transparent 65%),
+      linear-gradient(180deg, #0b0907 0%, #17120d 55%, #0b0907 100%);
     background-attachment: fixed;
     background-repeat: no-repeat;
     /* Respeita notch/área segura em modo standalone no celular. */
@@ -40,7 +62,8 @@
   }
 
   ::selection {
-    @apply bg-[#D4AF37]/30 text-[#FAF7F2];
+    background-color: rgba(255, 181, 46, 0.28);
+    color: var(--text-primary);
   }
 
   ::-webkit-scrollbar {
@@ -49,34 +72,46 @@
   }
 
   ::-webkit-scrollbar-thumb {
-    @apply rounded-full bg-[#D4AF37]/25;
+    background-color: rgba(255, 190, 90, 0.22);
+    @apply rounded-full;
   }
 }
 
 @layer components {
-  /* Superfície translúcida padrão do tema Sovereign Gold & Obsidian Glass. */
-  .glass {
-    @apply rounded-2xl border border-[#D4AF37]/20 bg-[#16110D]/75 shadow-[0_14px_40px_rgba(0,0,0,0.55),inset_0_1px_0_rgba(255,250,240,0.08)] backdrop-blur-xl;
-  }
-
+  /* Glassmorfismo Âmbar Elegante: 75% de opacidade + blur(16px) + borda âmbar suave. */
+  .glass,
+  .glass-card,
   .glass-soft {
-    @apply rounded-2xl border border-[#D4AF37]/15 bg-[#1A1410]/75 backdrop-blur-lg;
+    background: var(--card-bg);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    border: 1px solid var(--card-border);
+    border-radius: 22px;
+    box-shadow:
+      0 8px 32px rgba(0, 0, 0, 0.25),
+      inset 0 1px 0 var(--card-highlight);
   }
 
   .input {
-    @apply w-full rounded-xl border border-[#D4AF37]/25 bg-[#1A1410] px-3.5 py-3 text-sm text-[#FAF7F2] outline-none transition placeholder:text-[#8A7D70] focus:border-[#D4AF37]/60 focus:ring-2 focus:ring-[#D4AF37]/30;
+    background-color: var(--input-bg);
+    border: 1px solid var(--card-border);
+    color: var(--text-primary);
+    @apply w-full rounded-xl px-3.5 py-3 text-sm outline-none transition placeholder:text-[#A9A198]/60 focus:border-[#FFB52E]/60 focus:ring-2 focus:ring-[#FFB52E]/20;
   }
 
   .field-label {
-    @apply mb-1.5 block text-xs font-medium text-[#B8AEA2];
+    color: var(--text-muted);
+    @apply mb-1.5 block text-xs font-medium;
   }
 
   .badge {
-    @apply inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[10px] font-medium;
+    @apply inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-[10px] font-medium;
   }
 
   .icon-halo {
-    @apply border border-[#D4AF37]/35 bg-[#D4AF37]/10 shadow-[0_0_28px_-10px_rgba(212,175,55,0.65)];
+    border: 1px solid var(--card-border);
+    background: rgba(255, 181, 46, 0.1);
+    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.25);
   }
 }
 

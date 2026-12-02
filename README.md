@@ -1,421 +1,172 @@
-# Finanças — Controle financeiro pessoal, local e privado
+# Finance Control — Ecossistema Financeiro Soberano (Local-First)
 
-Sistema pessoal de finanças (web + PWA) que roda 100% na sua máquina: nenhum
-dado sai do seu computador, sem serviços em nuvem, sem login remoto.
+> **Controle financeiro pessoal, terminal global de mercado ao vivo, copiloto tributário com IA e aplicativo Android nativo — rodando sob sua total soberania de dados, sem depender de nuvem de terceiros.**
 
-**Stack:** Node.js + TypeScript + Fastify 4 · SQLite (`better-sqlite3`) · React 18 + Vite 5 + Tailwind CSS 3
-
-> Status: **V1 completa** — estrutura + banco SQLite + API REST testada
-> (`backend/test/api.test.ts`) + frontend React/Tailwind com PWA instalável.
+![Stack](https://img.shields.io/badge/Stack-Node.js%20%7C%20TypeScript%20%7C%20Fastify%20%7C%20React-1E2229?style=for-the-badge&logo=typescript&logoColor=D4AF37)
+![Database](https://img.shields.io/badge/Database-SQLite%20WAL%20(Schema%20v8)-1E2229?style=for-the-badge&logo=sqlite&logoColor=E3D9CC)
+![Mobile](https://img.shields.io/badge/Mobile-PWA%20%2B%20Android%20APK%20(Capacitor)-1E2229?style=for-the-badge&logo=android&logoColor=10B981)
+![Security](https://img.shields.io/badge/Security-OWASP%20Hardened%20%7C%20Tailscale%20%7C%20Cloudflare-1E2229?style=for-the-badge&logo=cloudflare&logoColor=D4AF37)
 
 ---
 
-## 1. Estrutura de diretórios
+## Visão Geral & Filosofia
 
-```
+O **Finance Control** foi projetado sob o princípio **Sovereign / Local-First**: seus lançamentos, faturas e metas ficam armazenados localmente em um banco **SQLite** de alta performance (`WAL mode`), enquanto o sistema consulta cotações reais, notícias e legislação tributária em tempo real sem custo de APIs pagas.
+
+* **Privacidade Absoluta:** Nenhum dado financeiro é enviado para servidores de terceiros; acesso remoto blindado via **Tailscale VPN** ou **Cloudflare Tunnel**.
+* **Design System *Graphite Mirror Glass* / *Âmbar Elegante*:** Superfícies translúcidas com `backdrop-blur` (`75%` de opacidade), tipografia de alto contraste com `tabular-nums` e destaques em âmbar/ouro.
+* **Multiplataforma Real:** Funciona no desktop Linux/Windows, como **PWA Offline-First** (com fila de sincronização em IndexedDB e `X-Idempotency-Key`) e como **APK Android nativo** empacotado via Capacitor + GitHub Actions.
+
+---
+
+## Principais Funcionalidades
+
+### 1. Gestão Financeira & Checklist Diário (`00:01–23:59`)
+* **Visão Geral Executiva:** Saldo líquido, entradas, saídas, orçamentos por categoria e lançamentos recorrentes com valores armazenados em centavos inteiros (zero erro de ponto flutuante).
+* **Checklist de Gastos Diários:** Registro rápido de gastos do dia (Pix, Débito, Dinheiro ou Crédito vinculado a cartão) com **consolidação atômica (`db.transaction`)** na virada da meia-noite (`America/Sao_Paulo`) e *catch-up* automático no boot.
+* **Cartões & Faturas:** Controle de limite, fechamento, vencimento e compras parceladas (com regra do resto na 1ª parcela e virada automática de fechamento).
+
+### 2. Terminal Global de Mercado & Simulador Panorâmico (Zero Custo de API)
+* **Letreiro Global Ao Vivo:** Monitoramento contínuo de **15 praças mundiais** (Brasil, EUA, Europa, Ásia, Uruguai e Paraguai) com pausa ao passar o mouse e gráfico histórico no duplo clique.
+* **B3, Wall Street & Câmbio:** Cotações de `WIN`, `WDO`, `S&P 500`, `Nasdaq`, `Dow Jones`, Dólar/Euro com máxima e mínima do dia e integração direta com **Banco Central (BCB)** e **Tesouro Direto**.
+* **Simulador Panorâmico:** Comparação simultânea de rentabilidade líquida entre **CDB, LCI/LCA, Tesouro Selic, Poupança e Cesta de FIIs**.
+
+### 3. Radar de Notícias & IA Multi-Agentes (**Aureus IA**)
+* **Briefing Semanal Automático:** Parser RSS nativo em TypeScript que agrega economia, geopolítica, tecnologia e mercado, sintetizando os últimos 7 dias com IA.
+* **Pipeline de 4 Agentes Especialistas:** Análise sequencial da carteira (Organizador de Dívidas → Tendência 3M → Estrategista → Revisor) com fallback determinístico.
+* **Copiloto Aureus com Pesquisa Web Ao Vivo:** Consulta paralela em Google News RSS e DuckDuckGo antes de responder dúvidas financeiras e tributárias, citando fontes atualizadas e protegido contra *Indirect Prompt Injection*.
+
+---
+
+## Arquitetura & Stack Tecnológica
+
+| Camada | Tecnologias |
+| :--- | :--- |
+| **Backend** | Node.js 22+, TypeScript, Fastify (`@fastify/cors`, `@fastify/rate-limit`, `@fastify/static`) |
+| **Banco de Dados** | SQLite (`better-sqlite3`), `journal_mode = WAL`, `busy_timeout = 10000ms`, Migrations versionadas (`001`–`008`) |
+| **Frontend** | React, TypeScript, Vite, Tailwind CSS, Service Worker Offline-First + IndexedDB `syncQueue` |
+| **Mobile Nativo** | Capacitor (`@capacitor/android`) + Pipeline automático de build APK no GitHub Actions |
+| **Segurança (AppSec)** | Autenticação por PIN + Rate Limit (`429`), `X-Idempotency-Key`, CSP/Headers OWASP, `sanitizeHttpsUrl`, delimitação `<untrusted_web_data>` |
+
+---
+
+## Estrutura do Projeto
+
+```text
 financas/
-├── package.json                # workspaces npm + scripts de orquestração
-├── .gitignore                  # ignora .env, node_modules, *.sqlite
-│
+├── .github/workflows/
+│   └── build-android-apk.yml     # CI/CD: compila o APK Android automaticamente na nuvem
 ├── backend/
-│   ├── package.json
-│   ├── tsconfig.json           # TS estrito, ESM (NodeNext)
-│   ├── .env.example            # modelo de configuração
-│   ├── .env                    # seu PIN e caminhos (não versionado)
-│   ├── data/
-│   │   └── financas.sqlite     # banco local (criado pela migração)
-│   └── src/
-│       ├── server.ts           # bootstrap: migra, escuta, shutdown gracioso
-│       ├── app.ts              # factory do Fastify (CORS, erros, rotas)
-│       ├── config/
-│       │   └── env.ts          # ambiente tipado e validado (zod)
-│       ├── db/
-│       │   ├── connection.ts   # conexão única + PRAGMAs (WAL, FK)
-│       │   ├── migrate.ts      # runner de migrações (PRAGMA user_version)
-│       │   ├── migrate-cli.ts  # npm run db:migrate
-│       │   └── migrations/
-│       │       └── 001_init.sql
-│       ├── middlewares/        # auth por token de sessão
-│       ├── web/
-│       │   └── frontend.ts     # serve frontend/dist (porta única) + cache
-│       ├── routes/
-│       │   └── health.routes.ts
-│       ├── shared/
-│       │   └── http-error.ts   # HttpError tipado
-│       └── modules/            # um diretório por domínio
-│           ├── auth/           # PIN -> token de sessão
-│           ├── cards/          # cartões + parcelamento
-│           ├── transactions/   # entradas/saídas gerais + recorrência
-│           └── reports/        # consolidação mensal + CSV
-│               └── (cada módulo: routes/ controllers/ services/ repositories/)
-│
+│   ├── scripts/
+│   │   └── backup-db.sh          # Snapshot consistente (.backup) com rotação semanal
+│   ├── src/
+│   │   ├── config/               # Validação de variáveis de ambiente (.env)
+│   │   ├── db/
+│   │   │   ├── migrations/       # Schema SQLite versionado (001 a 008)
+│   │   │   ├── connection.ts     # Configuração WAL, pragmas e pool local
+│   │   │   └── seed-demo.ts      # Gerador isolado de dados fictícios (financas-demo.sqlite)
+│   │   ├── modules/              # Arquitetura routes → controllers → services → repositories
+│   │   └── app.ts                # Fastify, CORS, Rate Limit, Headers OWASP e SPA Fallback
+│   └── .env.example
 └── frontend/
-    ├── package.json
-    ├── vite.config.ts          # proxy /api -> backend (dev e preview), host: true
-    ├── tailwind.config.js      # paleta neutra suave
-    ├── index.html              # link do manifest + metas de app standalone
-    ├── scripts/
-    │   └── generate-icons.mjs  # gera os PNG do PWA sem dependências
-    ├── public/
-    │   ├── manifest.json       # display standalone, theme_color, ícones
-    │   ├── sw.js               # service worker (app shell; API nunca em cache)
-    │   └── icons/              # 192, 512, maskable, apple-touch e SVG
-    └── src/
-        ├── main.tsx            # monta o app + registra o SW (produção)
-        ├── App.tsx             # splash → PIN → app (providers + navegação)
-        ├── index.css           # Tailwind + classes base e animações
-        ├── types/api.ts        # contratos da API
-        ├── lib/                # money (máscara R$), dates (mês local), cn
-        ├── services/           # api.ts (token + 401), auth, cards, transactions, reports
-        ├── hooks/              # useAuth, useMonth, useToast, useApiResource
-        ├── pages/              # LockPage, DashboardPage, CardsPage, ReportPage
-        └── components/
-            ├── layout/         # AppShell (menu inferior/lateral), MonthSelector
-            ├── auth/           # PinPad
-            ├── finance/        # SummaryCards, FlowFilterTabs, TransactionList,
-            │                   # TransactionForm, CardTabs, CardForm, PurchaseForm,
-            │                   # StatementList, CommitmentBar
-            └── ui/             # Button, Surface, Sheet, MoneyInput, icons
+    ├── android/                  # Projeto nativo Android gerado pelo Capacitor
+    ├── public/                   # Manifest PWA, Service Worker e assets estáticos
+    ├── src/
+    │   ├── components/           # Cards translúcidos, AureusChatDrawer, Checklist Diário
+    │   ├── pages/                # Visão Geral, Cartões, Relatório, Investimentos, Notícias
+    │   └── services/             # Cliente HTTP com suporte a Web e APK (VITE_API_BASE_URL)
+    └── capacitor.config.ts
 ```
 
-**Fluxo em cada módulo do backend:** `route` (HTTP + validação) →
-`controller` (traduz req/res) → `service` (regras de negócio) →
-`repository` (SQL puro). Nenhuma regra de negócio em rotas, nenhum SQL em services.
+> **Fluxo em cada módulo do backend:** `route` (HTTP + validação Zod) → `controller` (req/res) → `service` (regras de negócio) → `repository` (SQL puro).
 
 ---
 
-## 2. Schema SQLite (v1)
+## Como Rodar Localmente
 
-Arquivo: `backend/src/db/migrations/001_init.sql`
-
-Convenções aplicadas em todas as tabelas:
-
-- **Dinheiro em centavos** (`INTEGER`), nunca `FLOAT` — evita erro de arredondamento.
-- Datas em ISO: `occurred_on`/`purchase_on` = `YYYY-MM-DD`; `billing_month` = `YYYY-MM`.
-- `status` ∈ `('paid', 'pending')`; `is_fixed`/`is_archived` ∈ `(0,1)`.
-- `created_at`/`updated_at` em UTC (`YYYY-MM-DDTHH:MM:SS.SSSZ`).
-- `ON DELETE CASCADE` para que apagar um cartão apague compras e parcelas dele.
-
-### `cards` — cartões de crédito
-
-| coluna | tipo | notas |
-|---|---|---|
-| `id` | INTEGER PK | |
-| `name` | TEXT NOT NULL | ex.: "Itaú", "Nubank" — único (case-insensitive) |
-| `brand` | TEXT | bandeira: Visa, Master, Elo… |
-| `color` | TEXT NOT NULL | cor de identificação (`#6366F1`) |
-| `closing_day` | INTEGER NOT NULL | dia de fechamento (1–31, CHECK) |
-| `due_day` | INTEGER NOT NULL | dia de vencimento (1–31, CHECK) |
-| `credit_limit_cents` | INTEGER NULL | limite opcional |
-| `is_archived` | INTEGER NOT NULL | arquivar sem apagar histórico |
-
-### `transactions` — entradas e saídas gerais (fora do cartão)
-
-| coluna | tipo | notas |
-|---|---|---|
-| `id` | INTEGER PK | |
-| `type` | TEXT | `'income'` \| `'expense'` |
-| `description` | TEXT NOT NULL | |
-| `category` | TEXT | ex.: Faculdade, Luz, Água, Salário |
-| `amount_cents` | INTEGER | `> 0` (sinal vem do `type`) |
-| `occurred_on` | TEXT | `YYYY-MM-DD` |
-| `month_ref` | TEXT **gerada** | `substr(occurred_on,1,7)`, armazenada e indexada |
-| `status` | TEXT | `'paid'` \| `'pending'` |
-| `is_fixed` | INTEGER | despesa fixa (recorrente) |
-| `fixed_group_id` | INTEGER | liga a despesa fixa entre meses (origem + clones) |
-| `notes` | TEXT | |
-
-> Gastos de cartão **não** entram aqui: isso garante que nenhum cartão apareça
-> somado nas "saídas gerais" nem no total de outro cartão.
-
-### `card_purchases` — registro "mãe" da compra
-
-| coluna | tipo | notas |
-|---|---|---|
-| `id` | INTEGER PK | |
-| `card_id` | INTEGER FK → `cards` CASCADE | dono da compra |
-| `description`, `category` | TEXT | |
-| `purchase_on` | TEXT | data real da compra |
-| `first_billing_month` | TEXT | `YYYY-MM` da 1ª fatura |
-| `total_cents` | INTEGER | valor total da compra |
-| `installments_count` | INTEGER | 1–48 (CHECK) |
-| `notes` | TEXT | |
-
-### `card_installments` — um lançamento por mês de fatura
-
-| coluna | tipo | notas |
-|---|---|---|
-| `id` | INTEGER PK | |
-| `purchase_id` | FK → `card_purchases` CASCADE | |
-| `card_id` | FK → `cards` CASCADE | redundante de propósito: garante isolamento sem JOIN |
-| `installment_number` | INTEGER | 1..N — `UNIQUE(purchase_id, installment_number)` |
-| `installments_total` | INTEGER | ex.: 12 |
-| `amount_cents` | INTEGER | valor daquela parcela |
-| `billing_month` | TEXT | mês da fatura (`YYYY-MM`) |
-| `due_on` | TEXT | vencimento daquela parcela |
-| `status` | TEXT | `'pending'` \| `'paid'` |
-
-Compra à vista = `installments_count = 1` → 1 linha aqui. A aba de um cartão é,
-literalmente, `WHERE card_id = ? AND billing_month = ?` — isolamento por construção.
-
-### `sessions` — tokens emitidos após validar o PIN
-
-| coluna | tipo | notas |
-|---|---|---|
-| `id` | TEXT PK (uuid) | |
-| `token_hash` | TEXT NOT NULL UNIQUE | SHA-256 do token; o token em claro nunca é gravado |
-| `expires_at` | TEXT NOT NULL | `now + SESSION_TTL_HOURS` |
-| `last_used_at`, `revoked_at`, `user_agent` | TEXT | renovação e revogação |
-
-### `app_meta` + views
-
-- `app_meta(key, value)` — metadados gerais.
-- `v_card_month_totals` — total/pago/pendente por **cartão + mês** (base da aba
-  e do relatório), já isolado por `card_id`.
-
-### Relacionamentos
-
-```
-cards 1 ── N card_purchases 1 ── N card_installments
-  └──────────────(card_id)──────────────┘
-transactions            (independente; fixed_group_id agrupa clones mensais)
-sessions                (independente; geradas pelo PIN)
-```
-
-Migrações são versionadas por `PRAGMA user_version`: um novo arquivo
-`002_xxx.sql` é aplicado automaticamente na próxima execução, dentro de transação.
-
----
-
-## 3. API REST (Etapa 2)
-
-Tudo sob `/api`. Todas as rotas exigem `Authorization: Bearer <token>`, exceto
-`POST /api/auth/login` e `GET /api/health`. Valores monetários sempre em
-centavos (`totalCents`, `amountCents`).
-
-| Método | Rota | Descrição |
-|---|---|---|
-| `POST` | `/api/auth/login` | `{ pin }` → `{ token, expiresAt }` |
-| `GET` | `/api/auth/session` | valida o token atual |
-| `POST` | `/api/auth/logout` | revoga a sessão |
-| `GET` | `/api/cards?includeArchived=true` | lista cartões |
-| `POST` | `/api/cards` | `{ name, brand, color, closingDay, dueDay, creditLimitCents }` |
-| `GET/PUT/DELETE` | `/api/cards/:id` | detalhe, edição, exclusão (cascata) |
-| `GET` | `/api/cards/:id/statement?month=YYYY-MM` | fatura daquele cartão no mês |
-| `POST` | `/api/cards/:id/purchases` | `{ description, purchasedOn, totalCents, installments, firstBillingMonth? }` |
-| `DELETE` | `/api/cards/:id/purchases/:purchaseId` | remove a compra e todas as parcelas |
-| `PATCH` | `/api/cards/:id/purchases/:purchaseId/installments/:installmentId` | `{ status }` (paid/pending) |
-| `GET` | `/api/transactions?month=&type=&status=` | entradas/saídas gerais + resumo |
-| `POST/PUT/DELETE` | `/api/transactions[/:id]` | CRUD de lançamentos |
-| `POST` | `/api/transactions/import-fixed` | `{ toMonth, fromMonth? }` → `{ created, skipped, items }` |
-| `GET` | `/api/reports/monthly?month=` | consolidação do mês (totais por cartão, saldo, % da renda) |
-| `GET` | `/api/reports/monthly/csv?month=` | download do relatório em CSV |
-| `GET` | `/api/reports/evolution?month=&months=` | janela de N meses (padrão 6) com entradas, saídas gerais, cartões e saldo |
-| `GET` | `/api/reports/categories?month=` | gastos do mês por categoria (geral + cartões), maior primeiro |
-| `GET` | `/api/budgets?month=` | metas cadastradas com o consumo real do mês (geral + cartões) |
-| `GET` | `/api/budgets/categories` | categorias do histórico, para sugerir no formulário |
-| `PUT` | `/api/budgets` | cria/atualiza a meta da categoria (upsert idempotente) |
-| `DELETE` | `/api/budgets/:id` | remove só o teto; os lançamentos da categoria ficam |
-
-### As três regras de negócio nos services
-
-1. **Regra do resto** (`shared/money.ts → splitCents`): divisão inteira e todo o
-   resto na 1ª parcela. `10000 / 3` → `[3334, 3333, 3333]`. O service
-   `createCardPurchase` confere que a soma é exatamente `totalCents` e falha com
-   500 se não for (invariante, não deveria acontecer).
-2. **Virada de fechamento** (`shared/dates.ts → resolveFirstBillingMonth`):
-   `dia da compra >= closing_day` → mês seguinte; senão, mês atual.
-   `firstBillingMonth` explícito sobrescreve; a resposta traz
-   `billing.reason` = `closing_day` | `current_month` | `manual_override`.
-3. **Clonagem idempotente** (`transactions.service → importFixedExpenses`): cada
-   despesa fixa tem um `fixed_group_id`; se já existe linha com o mesmo grupo no
-   mês destino, ela é ignorada (`skipped`). Reforçado por índice único parcial
-   (`ux_transactions_fixed_group_month`, migração 002).
-
-### Testes
+**Pré-requisitos:** Node.js **22+** e npm.
 
 ```bash
-npm test   # node --test + app.inject, banco SQLite temporário
-```
-
-Cobre: login via PIN (e token revogado), regra do resto, virada de fechamento
-(incluindo override), clonagem idempotente (clique duplo não duplica) e
-isolamento de soma entre dois cartões distintos — além do cálculo do relatório
-mensal, exportação CSV e CRUD.
-
-## 4. Como rodar
-
-Requisitos: **Node.js ≥ 18.19** e npm.
-
-```bash
-# 1. instalar dependências (raiz, workspaces)
+# 1. Instalar dependências (raiz e workspaces)
 npm install
 
-# (opcional) regenerar os ícones do PWA
-npm run icons -w frontend
-
-# 2. configurar o ambiente
+# 2. Configurar variáveis de ambiente
 cp backend/.env.example backend/.env
-#    edite ACCESS_PIN (4 a 6 dígitos) e, se for usar no celular, CORS_ORIGIN
+# Edite backend/.env: defina ACCESS_PIN (4 a 6 dígitos), CORS_ORIGINS e chaves opcionais de IA
 
-# 3. criar/atualizar o banco (backend/data/financas.sqlite)
+# 3. Aplicar migrações do banco SQLite (001 a 008)
 npm run db:migrate
 
-# 4. subir backend (porta 8000) + frontend (porta 5173) juntos
+# 4. Desenvolvimento (API na porta 8000 + Vite na porta 5173)
 npm run dev
 ```
 
-Acesse `http://localhost:5173`.
+### Scripts Principais
 
-### Scripts
+| Comando | Descrição |
+| :--- | :--- |
+| `npm run dev` | Sobe backend (`8000`) e frontend Vite (`5173`) em paralelo |
+| `npm run build` | Compila `backend/dist` e `frontend/dist` para produção |
+| `npm run start` | Inicia o servidor único em `http://127.0.0.1:8000` (API + SPA + PWA) |
+| `npm run typecheck` | Verificação de tipos TypeScript no backend e frontend |
+| `npm test` | Executa a suíte de testes da API com SQLite temporário |
+| `npm run db:migrate` | Aplica migrações pendentes no banco SQLite |
+| `npm run db:backup` | Cria snapshot consistente online do banco com `PRAGMA integrity_check` |
 
-| comando | o que faz |
-|---|---|
-| `npm run dev` | API + Vite em paralelo |
-| `npm run dev:api` | só a API (`tsx watch`, recarrega ao salvar) |
-| `npm run dev:web` | só o frontend |
-| `npm run db:migrate` | aplica migrações pendentes |
-| `npm run db:reset` | apaga o `.sqlite` e recria do zero |
-| `npm test` | suíte de testes da API |
-| `npm run typecheck` | checagem de tipos dos dois lados |
-| `npm run build` | compila backend (`dist/`) e frontend (`dist/`) |
-| `npm run start` | roda o backend compilado |
+### Variáveis de Ambiente (`backend/.env`)
 
-### Endpoint de verificação
+| Variável | Padrão | Descrição |
+| :--- | :--- | :--- |
+| `APP_HOST` | `127.0.0.1` | Interface de escuta do servidor |
+| `APP_PORT` | `8000` | Porta HTTP única (API + Frontend) |
+| `DATABASE_PATH` / `DB_PATH` | `./data/financas.sqlite` | Caminho do banco SQLite |
+| `ACCESS_PIN` | — | **Obrigatório**, 4 a 6 dígitos numéricos |
+| `SESSION_TTL_HOURS` | `168` | Validade do token de sessão (em horas) |
+| `CORS_ORIGINS` | — | Origens extras permitidas (separadas por vírgula; Capacitor e localhost já são permitidos por padrão) |
+| `LLM_API_KEY` / `LLM_BASE_URL` / `LLM_MODEL` | — | Credenciais opcionais para o Aureus IA e briefings |
+
+### Verificação de Saúde
 
 ```bash
-curl http://localhost:8000/api/health
-# {"status":"ok","database":"connected","schemaVersion":1,...}
+curl http://127.0.0.1:8000/api/health
+# {"status":"ok","database":"connected","schemaVersion":8,...}
 ```
-
-### Acessar pelo celular
-
-1. Descubra o IP local: `hostname -I` (ex.: `192.168.0.10`).
-2. `backend/.env` → `CORS_ORIGIN=http://localhost:5173,http://192.168.0.10:5173`
-3. `frontend/vite.config.ts` já usa `host: true`: abra `http://192.168.0.10:5173`.
-4. Instalação como PWA (tela cheia/standalone) entra na Etapa 3.
-
-### Variáveis de ambiente (`backend/.env`)
-
-| variável | padrão | descrição |
-|---|---|---|
-| `APP_HOST` | `0.0.0.0` | interface de escuta (0.0.0.0 = acessível na rede local) |
-| `APP_PORT` | `8000` | porta da API |
-| `DATABASE_PATH` | `./data/financas.sqlite` | caminho do banco |
-| `ACCESS_PIN` | — | **obrigatório**, 4 a 6 dígitos |
-| `SESSION_TTL_HOURS` | `168` | validade do token (7 dias) |
-| `CORS_ORIGIN` | `http://localhost:5173` | origens permitidas, separadas por vírgula |
-
-> As variáveis do servidor usam o prefixo `APP_` de propósito: variáveis genéricas
-> como `PORT`/`HOST` são frequentemente definidas pelo sistema e sobrescreveriam o `.env`.
 
 ---
 
-## 5. Produção local: porta única (sem os dois servidores)
+## Produção Local, Acesso Remoto & Mobile (APK)
 
-Em produção o backend serve o app React compilado, então **tudo vive em
-`http://<IP>:8000`** — não é preciso subir Vite nem uma segunda porta.
-
-```bash
-npm run build      # compila backend/dist e frontend/dist
-npm run start      # Fastify na porta 8000: API + app + PWA
-```
-
-Como funciona (`backend/src/app.ts` + `backend/src/web/frontend.ts`):
-
-- `/api/*` → rotas da API, sempre JSON.
-- Todo o resto → `frontend/dist` via `@fastify/static`.
-- `GET` desconhecido fora de `/api` devolve `index.html` (SPA fallback), então
-  abrir/atualizar `/cartoes` ou `/relatorio` funciona.
-- Cache: `assets/*` (com hash no nome) imutável por 1 ano; todo o resto
-  (`index.html`, `sw.js`, `manifest.json`, ícones) com `no-cache`, para o app
-  atualizar assim que você rebuildar. Sem dist, o servidor inicia só com a API
-  e avisa no log.
-
-Acesse pelo celular em `http://<IP-da-máquina>:8000` e use "Adicionar à tela inicial".
-
-### Acesso privado pelo celular (Tailscale)
-
-Para abrir o app **fora do Wi-Fi de casa** e com **HTTPS** (obrigatório para o
-PWA instalar como app independente), use o `tailscale serve`: ele publica a
-porta 8000 apenas dentro da sua tailnet, com certificado TLS válido.
+### 1. Serviço `systemd` (Linux — inicia automaticamente)
 
 ```bash
-# 1. instalar (uma única vez) — https://tailscale.com/download/linux
-curl -fsSL https://tailscale.com/install.sh | sh
-
-# 2. autenticar (uma única vez)
-sudo tailscale up
-
-# 3. publicar a porta 8000 via HTTPS na tailnet
-tailscale serve --bg 8000
-tailscale serve status      # mostra a URL https://<maquina>.<tailnet>.ts.net
-```
-
-Abra no celular a URL `https://<maquina>.<tailnet>.ts.net` e use
-"Adicionar à tela inicial". Nada é exposto para a internet: só dispositivos
-logados na sua tailnet enxergam a porta.
-
-Se já existir um `tailscale serve` antigo apontando para outra porta, remova
-antes com `tailscale serve reset` e publique de novo na 8000.
-
-## 6. Backup do banco
-
-```bash
-npm run db:backup
-# [backup] OK: backend/backups/financas-2026-11-16_181500.sqlite (86.0 kB)
-# [backup] integrity_check: ok · lançamentos: 12 · cartões: 3 · ...
-```
-
-Usa a API de backup **online** do SQLite (`db.backup()` do better-sqlite3, o
-mesmo mecanismo do `.backup` do CLI): o banco pode estar em WAL e em uso, e a
-cópia sai consistente — nunca um arquivo copiado no meio de uma escrita. A cópia
-é aberta em modo somente-leitura e passa por `PRAGMA integrity_check` antes de o
-script reportar sucesso. Cada execução gera um arquivo novo (data + hora), sem
-sobrescrever os anteriores.
-
-`backend/backups/` está no `.gitignore`.
-
-## 7. Serviço systemd (inicia com o computador)
-
-Pré-requisitos: `npm install`, `npm run build` e **`ACCESS_PIN` trocado** em
-`backend/.env` (o valor de exemplo `1234` não deve ir para produção).
-
-```bash
-# 1. da raiz do projeto: grava a unit com os caminhos reais
 mkdir -p ~/.config/systemd/user
 PROJECT_DIR="$(pwd | sed 's/ /\\x20/g')"
 sed "s|__PROJECT_DIR__|$PROJECT_DIR|g; s|__NODE_BIN__|$(command -v node)|g" \
   deploy/financas.service.example > ~/.config/systemd/user/financas.service
 
-# 2. ativa agora e no boot
 systemctl --user daemon-reload
 systemctl --user enable --now financas.service
 systemctl --user status financas.service
-
-# 3. logs
-journalctl --user -u financas.service -f
 ```
 
-A unit (`deploy/financas.service.example`) já traz `Restart=on-failure` com
-`RestartSec=3`, `EnvironmentFile` apontando para `backend/.env`, fixa a porta
-`8000`, aceita caminhos de instalação com espaços, `TimeoutStopSec=15` (tempo
-para o Fastify fechar o SQLite) e roda `node dist/server.js`.
-
-**Para subir ao ligar o computador sem precisar fazer login** (o `systemd --user`
-só inicia em sessão ativa), habilite o linger — único passo que pede
-privilégio de administrador:
-
-```bash
-loginctl enable-linger "$USER"    # execute com elevação (sudo), uma única vez
-```
-
-Depois de mudar código ou `.env`, reinicie o serviço:
+Após atualizar código ou `.env`:
 
 ```bash
 npm run build && systemctl --user restart financas.service
 ```
 
-> Se você usa `nvm`, `command -v node` aponta para a versão ativa; atualizar ou
-> remover essa versão do Node quebra a unit. Nesse caso, reinstale a unit depois do
-> upgrade (`systemctl --user daemon-reload && systemctl --user restart financas.service`).
+### 2. Acesso Seguro pelo Celular (Tailscale ou Cloudflare Tunnel)
+* **Tailscale:** publique a porta `8000` apenas na sua tailnet via `tailscale serve --bg 8000` e adicione o domínio `https://<maquina>.<tailnet>.ts.net` em `CORS_ORIGINS`.
+* **Cloudflare Tunnel:** aponte seu subdomínio HTTPS para `http://127.0.0.1:8000` e adicione-o em `CORS_ORIGINS`.
+
+### 3. Build Automático do APK Android (GitHub Actions + Capacitor)
+1. Em **Settings → Secrets and variables → Actions → Variables** no GitHub, defina `VITE_API_BASE_URL` com a URL HTTPS pública da sua API (ex.: `https://financas.seudominio.com`).
+2. Faça `git push` para a branch `main` (ou dispare manualmente em **Actions → Build Android APK → Run workflow**).
+3. Ao término do workflow, baixe o artefato **`Finance-Control-Android-APK`** e instale o `app-debug.apk` no seu aparelho Android.
+
+---
+
+## Backup & Banco de Demonstração
+
+* **Backup online consistente:** `npm run db:backup` (ou `backend/scripts/backup-db.sh`) usa a API online de backup do SQLite e valida integridade com `PRAGMA integrity_check`. Os backups ficam em `backend/backups/` (ignorado pelo Git).
+* **Banco Demo isolado:** `backend/src/db/seed-demo.ts` gera dados fictícios exclusivamente em `backend/data/financas-demo.sqlite`, com trava de segurança para nunca tocar no banco real.

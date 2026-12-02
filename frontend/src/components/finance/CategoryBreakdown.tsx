@@ -32,8 +32,8 @@ export function CategoryBreakdown({ items }: { items: CategoryItem[] }) {
         return (
           <li key={item.category}>
             <div className="flex items-baseline justify-between gap-3">
-              <span className="truncate text-sm text-mint-100">{item.category}</span>
-              <span className="tabular shrink-0 text-sm font-semibold text-mint-50">
+              <span className="truncate text-sm text-[var(--text-primary)]">{item.category}</span>
+              <span className="tabular shrink-0 text-sm font-semibold text-[var(--text-primary)]">
                 {formatBRL(item.totalCents)}
               </span>
             </div>

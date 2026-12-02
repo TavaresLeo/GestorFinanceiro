@@ -365,6 +365,7 @@ export interface GlobalIndexQuote {
   changePercent: number;
   isOpen: boolean;
   currency: string;
+  infoUrl?: string;
   unavailable?: boolean;
 }
 
@@ -437,7 +438,7 @@ export interface UsStockQuote {
   ticker: string;
   name: string;
   exchange: 'NASDAQ' | 'NYSE';
-  indexTag: 'Nasdaq / S&P 500' | 'S&P 500';
+  indexTag: 'Dow Jones / Nasdaq' | 'Dow Jones / S&P 500' | 'Nasdaq / S&P 500' | 'S&P 500';
   priceUsd: number;
   changePercent: number;
   volume: number;
@@ -463,4 +464,105 @@ export interface MarketRadarResponse {
   b3Futures: RadarSection<B3FutureQuote[]>;
   b3TopStocks: RadarSection<B3StockQuote[]>;
   usTopStocks: RadarSection<UsStockQuote[]>;
+}
+
+export type NewsCategory =
+  | 'economia-br'
+  | 'mundo-geopolitica'
+  | 'tecnologia'
+  | 'lancamentos-games';
+
+export interface NewsItem {
+  id: string;
+  title: string;
+  summary: string;
+  source: string;
+  category: NewsCategory;
+  publishedAt: string;
+  url: string;
+}
+
+export interface NewsFeedResponse {
+  featured: NewsItem | null;
+  items: NewsItem[];
+  updatedAt: string;
+  fromCache: boolean;
+  stale: boolean;
+}
+
+export interface WeeklyNewsBriefing {
+  headlineSummary: string;
+  economySection: string;
+  worldGeoHealthSection: string;
+  techSection: string;
+  launchesGamesSection: string;
+  generatedAt: string;
+  modelUsed: string;
+  usedLlm: boolean;
+  fromCache: boolean;
+}
+
+export interface WebSearchResult {
+  title: string;
+  snippet: string;
+  source: string;
+  url: string;
+  publishedAt?: string;
+}
+
+export type CopilotRole = 'user' | 'assistant';
+
+export interface CopilotMessage {
+  id: number;
+  role: CopilotRole;
+  content: string;
+  createdAt: string;
+  webSources?: WebSearchResult[];
+}
+
+export interface CopilotHistoryResponse {
+  messages: CopilotMessage[];
+}
+
+export interface CopilotChatResponse {
+  userMessage: CopilotMessage;
+  assistantMessage: CopilotMessage;
+  modelUsed: string;
+  webSources?: WebSearchResult[];
+  searchQuery?: string;
+}
+
+export type DailyPaymentMethod = 'pix' | 'dinheiro' | 'debito' | 'credito';
+
+export interface DailyExpenseItem {
+  id: string;
+  expenseDate: string;
+  description: string;
+  amountCents: number;
+  paymentMethod: DailyPaymentMethod;
+  cardId: string | null;
+  cardName: string | null;
+  checked: boolean;
+  consolidatedAt: string | null;
+  consolidatedTarget: string | null;
+  createdAt: string;
+}
+
+export interface DailyExpensesTodayResponse {
+  today: string;
+  items: DailyExpenseItem[];
+  totalTodayCents: number;
+  recentConsolidated: DailyExpenseItem[];
+}
+
+export interface CreateDailyExpensePayload {
+  description: string;
+  amountCents: number;
+  paymentMethod: DailyPaymentMethod;
+  cardId?: string | null;
+}
+
+export interface ConsolidateDailyExpensesResponse {
+  consolidatedCount: number;
+  targets: string[];
 }

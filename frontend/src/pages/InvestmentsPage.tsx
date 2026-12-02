@@ -377,10 +377,10 @@ export function InvestmentsPage() {
       {/* Cabeçalho */}
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <p className="text-[11px] uppercase tracking-[0.22em] text-[#D4AF37]/80">
+          <p className="text-[11px] uppercase tracking-[0.22em] text-[var(--text-muted)]">
             Renda Fixa &amp; Consultor IA
           </p>
-          <h1 className="mt-1 text-2xl font-bold tracking-tight text-mint-50">Investimentos</h1>
+          <h1 className="mt-1 text-2xl font-bold tracking-tight text-[var(--text-primary)]">Investimentos</h1>
         </div>
 
         <div className="flex items-center gap-2">
@@ -411,7 +411,7 @@ export function InvestmentsPage() {
           <div className="glass-soft flex w-full items-center justify-between px-4 py-3 text-xs text-muted">
             <span>Bolsas mundiais indisponíveis no momento.</span>
             {marketRadar?.indices.error ? (
-              <span className="text-coral-300">{marketRadar.indices.error}</span>
+              <span className="text-[#F47791]">{marketRadar.indices.error}</span>
             ) : null}
           </div>
         ) : (
@@ -427,7 +427,13 @@ export function InvestmentsPage() {
                   return (
                     <div
                       key={`${dupIndex}-${idx.symbol}`}
-                      className="glass-soft flex min-w-[176px] shrink-0 flex-col justify-between px-3.5 py-2.5 transition-all duration-300 hover:-translate-y-0.5 hover:border-[#D4AF37]/50 hover:bg-[#1C1610]/85 hover:shadow-[0_12px_28px_rgba(212,175,55,0.12)]"
+                      onDoubleClick={() => {
+                        if (idx.infoUrl?.startsWith('https://')) {
+                          window.open(idx.infoUrl, '_blank', 'noopener,noreferrer');
+                        }
+                      }}
+                      title="Duplo clique para abrir gráfico e notícias da bolsa ↗"
+                      className="glass-soft group/card flex min-w-[176px] shrink-0 cursor-pointer select-none flex-col justify-between px-3.5 py-2.5 transition-all duration-300 hover:-translate-y-0.5 hover:border-[#FFB52E]/45 hover:bg-[#3A2919]/80 hover:shadow-[0_12px_28px_rgba(255,255,255,0.18)]"
                     >
                       <div className="flex items-center justify-between gap-2">
                         <span className="text-[10px] font-medium uppercase tracking-wider text-muted">
@@ -436,31 +442,38 @@ export function InvestmentsPage() {
                         <span
                           className={cn(
                             'inline-flex items-center gap-1 text-[10px] font-medium',
-                            idx.isOpen ? 'text-emerald-300' : 'text-muted',
+                            idx.isOpen ? 'text-[#55DDA5]' : 'text-muted',
                           )}
                         >
                           <span
                             className={cn(
                               'h-1.5 w-1.5 rounded-full',
-                              idx.isOpen ? 'bg-[#D4AF37] animate-pulse' : 'bg-white/25',
+                              idx.isOpen ? 'bg-gradient-to-r from-[#FFB52E] to-[#F59E0B] animate-pulse' : 'bg-white/25',
                             )}
                           />
                           {idx.isOpen ? 'Aberto' : 'Fechado'}
                         </span>
                       </div>
-                      <p className="mt-1 text-xs font-semibold text-mint-50">{idx.name}</p>
+                      <div className="mt-1 flex items-center justify-between gap-1">
+                        <p className="text-xs font-semibold text-[var(--text-primary)]">{idx.name}</p>
+                        {idx.infoUrl ? (
+                          <span className="text-[9px] font-medium text-[var(--text-muted)] opacity-0 transition-opacity duration-200 group-hover/card:opacity-100">
+                            2x clique ↗
+                          </span>
+                        ) : null}
+                      </div>
                       <div className="mt-1 flex items-baseline justify-between gap-2 tabular">
                         {idx.unavailable ? (
                           <span className="text-[11px] text-muted">Ref. regional</span>
                         ) : (
                           <>
-                            <span className="text-xs text-mint-100/90">
+                            <span className="text-xs text-[var(--text-primary)]/90">
                               {idx.price.toLocaleString('pt-BR', { maximumFractionDigits: 0 })}
                             </span>
                             <span
                               className={cn(
                                 'text-xs font-semibold',
-                                positive ? 'text-emerald-300' : 'text-coral-400',
+                                positive ? 'text-[#55DDA5]' : 'text-coral-400',
                               )}
                             >
                               {formatSignedPercent(idx.changePercent)}
@@ -488,7 +501,7 @@ export function InvestmentsPage() {
             <div className="glass-soft col-span-2 flex items-center justify-between px-3 py-2.5 text-xs text-muted sm:col-span-4">
               <span>Câmbio indisponível no momento.</span>
               {marketRadar?.currencies?.error ? (
-                <span className="text-coral-300">{marketRadar.currencies.error}</span>
+                <span className="text-[#F47791]">{marketRadar.currencies.error}</span>
               ) : null}
             </div>
           ) : (
@@ -499,7 +512,7 @@ export function InvestmentsPage() {
               return (
                 <div
                   key={cur.code}
-                  className="glass-soft flex flex-col justify-between px-3.5 py-2.5 transition-all duration-300 hover:-translate-y-0.5 hover:border-[#D4AF37]/50 hover:bg-[#1C1610]/85 hover:shadow-[0_16px_40px_rgba(212,175,55,0.13)]"
+                  className="glass-soft flex flex-col justify-between px-3.5 py-2.5 transition-all duration-300 hover:-translate-y-0.5 hover:border-[#FFB52E]/45 hover:bg-[#3A2919]/80 hover:shadow-[inset_0_1px_0_rgba(227,217,204,0.08)]"
                 >
                   <div className="flex items-center justify-between gap-1.5">
                     <span className="text-xs font-medium text-muted">
@@ -511,13 +524,13 @@ export function InvestmentsPage() {
                     <span
                       className={cn(
                         'text-[11px] font-semibold tabular',
-                        positive ? 'text-emerald-300' : 'text-coral-400',
+                        positive ? 'text-[#55DDA5]' : 'text-coral-400',
                       )}
                     >
                       {formatSignedPercent(cur.changePercent)}
                     </span>
                   </div>
-                  <p className="mt-1 text-base font-bold text-mint-50 tabular">
+                  <p className="mt-1 text-base font-bold text-[var(--text-primary)] tabular">
                     R${' '}
                     {cur.bidBrl.toLocaleString('pt-BR', {
                       minimumFractionDigits: decimals,
@@ -553,17 +566,17 @@ export function InvestmentsPage() {
       {/* Cards de Indicadores Oficiais do Banco Central + Tesouro Selic */}
       <section aria-label="Indicadores oficiais do Banco Central">
         {indicatorsError && !indicators ? (
-          <Surface className="p-4 text-sm text-coral-300">{indicatorsError}</Surface>
+          <Surface className="p-4 text-sm text-[#F47791]">{indicatorsError}</Surface>
         ) : (
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
             <Surface interactive className="p-4">
               <div className="flex items-center justify-between gap-2">
                 <span className="text-xs font-medium text-muted">Selic Meta</span>
-                <span className="badge border border-[#D4AF37]/30 bg-[#D4AF37]/15 text-[#FDE68A]">
+                <span className="badge border border-[#FFBE5A]/20 bg-[#2D2014]/75 text-[var(--text-primary)]">
                   Fonte: Banco Central
                 </span>
               </div>
-              <p className="mt-2 text-2xl font-bold tracking-tight text-mint-50 tabular">
+              <p className="mt-2 text-2xl font-bold tracking-tight text-[var(--text-primary)] tabular">
                 {loadingIndicators && !indicators
                   ? '—'
                   : `${formatPercent(indicators?.selic.annualPercent ?? 0)} a.a.`}
@@ -576,11 +589,11 @@ export function InvestmentsPage() {
             <Surface interactive className="p-4">
               <div className="flex items-center justify-between gap-2">
                 <span className="text-xs font-medium text-muted">CDI Anualizado</span>
-                <span className="badge border border-[#D4AF37]/30 bg-[#D4AF37]/15 text-[#FDE68A]">
+                <span className="badge border border-[#FFBE5A]/20 bg-[#2D2014]/75 text-[var(--text-primary)]">
                   Fonte: Banco Central
                 </span>
               </div>
-              <p className="mt-2 text-2xl font-bold tracking-tight text-[#FDE68A] tabular">
+              <p className="mt-2 text-2xl font-bold tracking-tight text-[var(--text-primary)] tabular">
                 {loadingIndicators && !indicators
                   ? '—'
                   : `${formatPercent(indicators?.cdi.annualizedPercent ?? 0)} a.a.`}
@@ -595,7 +608,7 @@ export function InvestmentsPage() {
               <div>
                 <div className="flex items-center justify-between gap-2">
                   <span className="text-xs font-medium text-muted">IPCA (12 meses)</span>
-                  <span className="badge border border-[#D4AF37]/30 bg-[#D4AF37]/15 text-[#FDE68A]">
+                  <span className="badge border border-[#FFBE5A]/20 bg-[#2D2014]/75 text-[var(--text-primary)]">
                     Fonte: Banco Central
                   </span>
                 </div>
@@ -614,7 +627,7 @@ export function InvestmentsPage() {
                   href="https://www.tesourodireto.com.br/titulos/precos-e-taxas.htm"
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex shrink-0 items-center gap-1 rounded-lg border border-[#D4AF37]/30 bg-[#D4AF37]/15 px-2 py-1 text-[11px] font-semibold text-[#FDE68A] transition hover:bg-[#D4AF37]/25"
+                  className="inline-flex shrink-0 items-center gap-1 rounded-lg border border-[#FFBE5A]/20 bg-[#2D2014]/75 px-2 py-1 text-[11px] font-semibold text-[var(--text-primary)] transition hover:bg-[#3A2919]/80"
                 >
                   Tesouro IPCA+ <ExternalLinkIcon className="h-3 w-3" />
                 </a>
@@ -625,11 +638,11 @@ export function InvestmentsPage() {
               <div>
                 <div className="flex items-center justify-between gap-2">
                   <span className="text-xs font-medium text-muted">Tesouro Selic</span>
-                  <span className="badge border border-[#D4AF37]/30 bg-[#D4AF37]/15 text-[#FDE68A]">
+                  <span className="badge border border-[#FFBE5A]/20 bg-[#2D2014]/75 text-[var(--text-primary)]">
                     {marketRadar?.tesouroSelic.data?.estimated ? 'Ref. BCB' : 'Tesouro Direto'}
                   </span>
                 </div>
-                <p className="mt-2 text-lg font-bold tracking-tight text-mint-50 tabular">
+                <p className="mt-2 text-lg font-bold tracking-tight text-[var(--text-primary)] tabular">
                   {marketRadar?.tesouroSelic.data
                     ? formatBrlNumber(marketRadar.tesouroSelic.data.minInvestmentBrl)
                     : '—'}
@@ -641,7 +654,7 @@ export function InvestmentsPage() {
                 </p>
               </div>
               <div className="mt-2 flex items-center justify-between gap-2">
-                <span className="truncate text-[11px] font-medium text-[#FDE68A]">
+                <span className="truncate text-[11px] font-medium text-[var(--text-primary)]">
                   {marketRadar?.tesouroSelic.data?.rateLabel ?? '—'}
                 </span>
                 <a
@@ -651,7 +664,7 @@ export function InvestmentsPage() {
                   }
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex shrink-0 items-center gap-1 rounded-lg border border-[#D4AF37]/30 bg-[#D4AF37]/15 px-2 py-1 text-[11px] font-semibold text-[#FDE68A] transition hover:bg-[#D4AF37]/20"
+                  className="inline-flex shrink-0 items-center gap-1 rounded-lg border border-[#FFBE5A]/20 bg-[#2D2014]/75 px-2 py-1 text-[11px] font-semibold text-[var(--text-primary)] transition hover:bg-[#3A2919]/80"
                 >
                   Ver <ExternalLinkIcon className="h-3 w-3" />
                 </a>
@@ -667,12 +680,12 @@ export function InvestmentsPage() {
         <Surface className="p-5 xl:col-span-4">
           <div className="flex items-center justify-between gap-2">
             <div>
-              <h2 className="text-base font-semibold text-mint-50">B3 &amp; EUA Ao Vivo</h2>
+              <h2 className="text-base font-semibold text-[var(--text-primary)]">B3 &amp; EUA Ao Vivo</h2>
               <p className="text-xs text-muted">Futuros B3 e ações líderes por volume</p>
             </div>
             {(marketRadar?.b3Futures?.data?.[0]?.isOpen ?? false) ? (
-              <span className="badge border border-[#D4AF37]/40 bg-[#D4AF37]/15 text-[#FDE68A]">
-                <span className="h-1.5 w-1.5 rounded-full bg-[#D4AF37] animate-pulse" />
+              <span className="badge border border-[#FFBE5A]/20 bg-[#2D2014]/75 text-[var(--text-primary)]">
+                <span className="h-1.5 w-1.5 rounded-full bg-gradient-to-r from-[#FFB52E] to-[#F59E0B] animate-pulse" />
                 Pregão aberto
               </span>
             ) : (
@@ -697,21 +710,21 @@ export function InvestmentsPage() {
                     href={fut.actionUrl}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="glass-soft group flex flex-col justify-between p-3 transition hover:border-[#D4AF37]/50"
+                    className="glass-soft group flex flex-col justify-between p-3 transition hover:border-[#FFB52E]/45"
                   >
                     <div className="flex items-center justify-between gap-1">
-                      <span className="text-xs font-bold text-mint-50">{fut.code}</span>
-                      <ExternalLinkIcon className="h-3 w-3 text-muted transition group-hover:text-[#FDE68A]" />
+                      <span className="text-xs font-bold text-[var(--text-primary)]">{fut.code}</span>
+                      <ExternalLinkIcon className="h-3 w-3 text-muted transition group-hover:text-[var(--text-primary)]" />
                     </div>
                     <p className="text-[10px] text-muted">{fut.name}</p>
                     <div className="mt-1.5 flex items-baseline justify-between gap-1 tabular">
-                      <span className="text-sm font-bold text-mint-50">
+                      <span className="text-sm font-bold text-[var(--text-primary)]">
                         {fut.points.toLocaleString('pt-BR')}
                       </span>
                       <span
                         className={cn(
                           'text-[11px] font-semibold',
-                          positive ? 'text-emerald-300' : 'text-coral-400',
+                          positive ? 'text-[#55DDA5]' : 'text-coral-400',
                         )}
                       >
                         {formatSignedPercent(fut.changePercent)}
@@ -724,16 +737,16 @@ export function InvestmentsPage() {
           </div>
 
           {/* Top 20 Ações da B3 | S&P 500 & Nasdaq (15) */}
-          <div className="mt-4 border-t border-[#D4AF37]/15 pt-3">
-            <div className="mb-2.5 flex items-center gap-1 rounded-xl border border-[#D4AF37]/15 bg-[#1A1410] p-1">
+          <div className="mt-4 border-t border-[#FFBE5A]/20 pt-3">
+            <div className="mb-2.5 flex items-center gap-1 rounded-xl border border-[#FFBE5A]/20 bg-[#17120D]/80 p-1">
               <button
                 type="button"
                 onClick={() => setStocksTab('b3')}
                 className={cn(
                   'flex-1 rounded-lg px-2.5 py-1.5 text-xs font-semibold transition',
                   stocksTab === 'b3'
-                    ? 'bg-[#D4AF37]/20 text-[#FDE68A]'
-                    : 'text-muted hover:text-mint-100',
+                    ? 'bg-[#2D2014]/75 text-[var(--text-primary)]'
+                    : 'text-muted hover:text-[var(--text-primary)]',
                 )}
               >
                 B3 (Top 20)
@@ -744,11 +757,11 @@ export function InvestmentsPage() {
                 className={cn(
                   'flex-1 rounded-lg px-2.5 py-1.5 text-xs font-semibold transition',
                   stocksTab === 'us'
-                    ? 'bg-[#D4AF37]/20 text-[#FDE68A]'
-                    : 'text-muted hover:text-mint-100',
+                    ? 'bg-[#2D2014]/75 text-[var(--text-primary)]'
+                    : 'text-muted hover:text-[var(--text-primary)]',
                 )}
               >
-                S&amp;P 500 &amp; Nasdaq (15)
+                EUA (S&amp;P 500, Nasdaq &amp; Dow)
               </button>
             </div>
 
@@ -773,20 +786,20 @@ export function InvestmentsPage() {
                             {stock.rank}
                           </span>
                           <div className="min-w-0">
-                            <p className="text-xs font-bold text-mint-50">{stock.ticker}</p>
+                            <p className="text-xs font-bold text-[var(--text-primary)]">{stock.ticker}</p>
                             <p className="truncate text-[10px] text-muted">{stock.name}</p>
                           </div>
                         </div>
 
                         <div className="flex shrink-0 items-center gap-2.5">
                           <div className="text-right tabular">
-                            <p className="text-xs font-semibold text-mint-50">
+                            <p className="text-xs font-semibold text-[var(--text-primary)]">
                               {formatBrlNumber(stock.priceBrl)}
                             </p>
                             <p
                               className={cn(
                                 'text-[10px] font-medium',
-                                positive ? 'text-emerald-300' : 'text-coral-400',
+                                positive ? 'text-[#55DDA5]' : 'text-coral-400',
                               )}
                             >
                               {formatSignedPercent(stock.changePercent)}
@@ -797,7 +810,7 @@ export function InvestmentsPage() {
                             href={stock.actionUrl}
                             target="_blank"
                             rel="noopener noreferrer"
-                            className="inline-flex items-center gap-0.5 rounded-lg border border-[#D4AF37]/25 bg-[#D4AF37]/15 px-2 py-1 text-[11px] font-semibold text-[#FDE68A] transition hover:bg-[#D4AF37]/20"
+                            className="inline-flex items-center gap-0.5 rounded-lg border border-[#FFBE5A]/20 bg-[#2D2014]/75 px-2 py-1 text-[11px] font-semibold text-[var(--text-primary)] transition hover:bg-[#3A2919]/80"
                           >
                             Ver <ExternalLinkIcon className="h-2.5 w-2.5" />
                           </a>
@@ -826,7 +839,7 @@ export function InvestmentsPage() {
                         </span>
                         <div className="min-w-0">
                           <div className="flex items-center gap-1.5">
-                            <p className="text-xs font-bold text-mint-50">{stock.ticker}</p>
+                            <p className="text-xs font-bold text-[var(--text-primary)]">{stock.ticker}</p>
                             <span className="badge border border-white/10 bg-white/[0.04] px-1.5 py-0 text-[9px] text-muted">
                               {stock.exchange}
                             </span>
@@ -837,13 +850,13 @@ export function InvestmentsPage() {
 
                       <div className="flex shrink-0 items-center gap-2.5">
                         <div className="text-right tabular">
-                          <p className="text-xs font-semibold text-mint-50">
+                          <p className="text-xs font-semibold text-[var(--text-primary)]">
                             {formatUsdNumber(stock.priceUsd)}
                           </p>
                           <p
                             className={cn(
                               'text-[10px] font-medium',
-                              positive ? 'text-emerald-300' : 'text-coral-400',
+                              positive ? 'text-[#55DDA5]' : 'text-coral-400',
                             )}
                           >
                             {formatSignedPercent(stock.changePercent)}
@@ -854,7 +867,7 @@ export function InvestmentsPage() {
                           href={stock.actionUrl}
                           target="_blank"
                           rel="noopener noreferrer"
-                          className="inline-flex items-center gap-0.5 rounded-lg border border-[#D4AF37]/25 bg-[#D4AF37]/15 px-2 py-1 text-[11px] font-semibold text-[#FDE68A] transition hover:bg-[#D4AF37]/20"
+                          className="inline-flex items-center gap-0.5 rounded-lg border border-[#FFBE5A]/20 bg-[#2D2014]/75 px-2 py-1 text-[11px] font-semibold text-[var(--text-primary)] transition hover:bg-[#3A2919]/80"
                         >
                           Ver <ExternalLinkIcon className="h-2.5 w-2.5" />
                         </a>
@@ -873,21 +886,21 @@ export function InvestmentsPage() {
           <Surface className="p-5">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
-            <h2 className="text-base font-semibold text-mint-50">Radar de Ativos</h2>
+            <h2 className="text-base font-semibold text-[var(--text-primary)]">Radar de Ativos</h2>
             <p className="text-xs text-muted">
               Cotações em BRL com acesso rápido para consulta e negociação
             </p>
           </div>
 
-          <div className="flex items-center gap-1 rounded-xl border border-[#D4AF37]/15 bg-[#1A1410] p-1">
+          <div className="flex items-center gap-1 rounded-xl border border-[#FFBE5A]/20 bg-[#17120D]/80 p-1">
             <button
               type="button"
               onClick={() => setRadarTab('fiis')}
               className={cn(
                 'rounded-lg px-3 py-1.5 text-xs font-semibold transition',
                 radarTab === 'fiis'
-                  ? 'bg-[#D4AF37]/20 text-[#FDE68A]'
-                  : 'text-muted hover:text-mint-100',
+                  ? 'bg-[#2D2014]/75 text-[var(--text-primary)]'
+                  : 'text-muted hover:text-[var(--text-primary)]',
               )}
             >
               Fundos Imobiliários
@@ -898,8 +911,8 @@ export function InvestmentsPage() {
               className={cn(
                 'rounded-lg px-3 py-1.5 text-xs font-semibold transition',
                 radarTab === 'crypto'
-                  ? 'bg-[#D4AF37]/20 text-[#FDE68A]'
-                  : 'text-muted hover:text-mint-100',
+                  ? 'bg-[#2D2014]/75 text-[var(--text-primary)]'
+                  : 'text-muted hover:text-[var(--text-primary)]',
               )}
             >
               Top 10 Criptomoedas
@@ -925,25 +938,25 @@ export function InvestmentsPage() {
                   >
                     <div className="min-w-[140px]">
                       <div className="flex items-center gap-2">
-                        <span className="text-sm font-bold text-mint-50">{fii.ticker}</span>
+                        <span className="text-sm font-bold text-[var(--text-primary)]">{fii.ticker}</span>
                         <span className="badge border border-white/10 bg-white/[0.03] text-muted">
                           {fii.segment}
                         </span>
                       </div>
-                      <p className="mt-0.5 text-[11px] text-[#FDE68A]/90 tabular">
+                      <p className="mt-0.5 text-[11px] text-[var(--text-muted)] tabular">
                         DY est.: {formatPercent(fii.dividendYieldPercent)} a.a.
                       </p>
                     </div>
 
                     <div className="flex items-center gap-4">
                       <div className="text-right tabular">
-                        <p className="text-sm font-semibold text-mint-50">
+                        <p className="text-sm font-semibold text-[var(--text-primary)]">
                           {formatBrlNumber(fii.priceBrl)}
                         </p>
                         <p
                           className={cn(
                             'text-[11px] font-medium',
-                            positive ? 'text-emerald-300' : 'text-coral-400',
+                            positive ? 'text-[#55DDA5]' : 'text-coral-400',
                           )}
                         >
                           {formatSignedPercent(fii.changePercent)}
@@ -954,7 +967,7 @@ export function InvestmentsPage() {
                         href={fii.buyUrl}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="inline-flex items-center gap-1 rounded-xl border border-[#D4AF37]/30 bg-[#D4AF37]/15 px-2.5 py-1.5 text-xs font-semibold text-[#FDE68A] transition hover:bg-[#D4AF37]/20"
+                        className="inline-flex items-center gap-1 rounded-xl border border-[#FFBE5A]/20 bg-[#2D2014]/75 px-2.5 py-1.5 text-xs font-semibold text-[var(--text-primary)] transition hover:bg-[#3A2919]/80"
                       >
                         Comprar / Ver <ExternalLinkIcon className="h-3 w-3" />
                       </a>
@@ -982,20 +995,20 @@ export function InvestmentsPage() {
                       #{coin.rank}
                     </span>
                     <div>
-                      <p className="text-sm font-bold text-mint-50">{coin.symbol}</p>
+                      <p className="text-sm font-bold text-[var(--text-primary)]">{coin.symbol}</p>
                       <p className="text-[11px] text-muted">{coin.name}</p>
                     </div>
                   </div>
 
                   <div className="flex items-center gap-4">
                     <div className="text-right tabular">
-                      <p className="text-sm font-semibold text-mint-50">
+                      <p className="text-sm font-semibold text-[var(--text-primary)]">
                         {formatBrlNumber(coin.priceBrl)}
                       </p>
                       <p
                         className={cn(
                           'text-[11px] font-medium',
-                          positive ? 'text-emerald-300' : 'text-coral-400',
+                          positive ? 'text-[#55DDA5]' : 'text-coral-400',
                         )}
                       >
                         {formatSignedPercent(coin.change24hPercent)} (24h)
@@ -1006,7 +1019,7 @@ export function InvestmentsPage() {
                       href={coin.buyUrl}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="inline-flex items-center gap-1 rounded-xl border border-[#D4AF37]/30 bg-[#D4AF37]/15 px-2.5 py-1.5 text-xs font-semibold text-[#FDE68A] transition hover:bg-[#D4AF37]/20"
+                      className="inline-flex items-center gap-1 rounded-xl border border-[#FFBE5A]/20 bg-[#2D2014]/75 px-2.5 py-1.5 text-xs font-semibold text-[var(--text-primary)] transition hover:bg-[#3A2919]/80"
                     >
                       Comprar / Ver <ExternalLinkIcon className="h-3 w-3" />
                     </a>
@@ -1022,11 +1035,11 @@ export function InvestmentsPage() {
         {/* Coluna Direita: Consultor IA Multi-Agentes */}
         <Surface className="p-5 xl:col-span-4">
         <div className="flex items-center gap-2">
-          <span className="icon-halo flex h-8 w-8 items-center justify-center rounded-xl text-emerald-300">
+          <span className="icon-halo flex h-8 w-8 items-center justify-center rounded-xl text-[#55DDA5]">
             <SparkIcon className="h-4 w-4" />
           </span>
           <div>
-            <h2 className="text-base font-semibold text-mint-50">
+            <h2 className="text-base font-semibold text-[var(--text-primary)]">
               Consultor IA Multi-Agentes
             </h2>
             <p className="text-xs text-muted">
@@ -1113,7 +1126,7 @@ export function InvestmentsPage() {
                       className={cn(
                         'badge border transition',
                         done
-                          ? 'border-[#D4AF37]/40 bg-[#D4AF37]/15 text-emerald-300'
+                          ? 'border-[#FFBE5A]/20 bg-[#2D2014]/75 text-[#55DDA5]'
                           : current
                             ? 'border-gold-400/40 bg-gold-400/10 text-gold-300 animate-pulse'
                             : 'border-white/10 bg-white/[0.02] text-muted',
@@ -1131,16 +1144,16 @@ export function InvestmentsPage() {
 
         {/* Parecer e Alertas */}
         {insight ? (
-          <div className="mt-6 space-y-4 border-t border-[#D4AF37]/15 pt-5">
+          <div className="mt-6 space-y-4 border-t border-[#FFBE5A]/20 pt-5">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div className="flex flex-wrap items-center gap-2">
                 {insight.vetoedVolatile ? (
-                  <span className="badge border border-coral-400/40 bg-coral-500/15 text-coral-300">
+                  <span className="badge border border-coral-400/40 bg-coral-500/15 text-[#F47791]">
                     <ShieldAlertIcon className="h-3 w-3" />
                     Ativos voláteis vetados pelo Revisor
                   </span>
                 ) : (
-                  <span className="badge border border-[#D4AF37]/40 bg-[#D4AF37]/15 text-[#FDE68A]">
+                  <span className="badge border border-[#FFBE5A]/20 bg-[#2D2014]/75 text-[var(--text-primary)]">
                     <CheckIcon className="h-3 w-3" />
                     Adequação aprovada
                   </span>
@@ -1161,7 +1174,7 @@ export function InvestmentsPage() {
                   <ShieldAlertIcon className="h-4 w-4" />
                   Alertas de Organização de Dívidas &amp; Fluxo
                 </p>
-                <ul className="space-y-1 text-xs text-mint-100/90">
+                <ul className="space-y-1 text-xs text-[var(--text-primary)]/90">
                   {insight.debtAlerts.map((alert) => (
                     <li key={alert}>• {alert}</li>
                   ))}
@@ -1180,7 +1193,7 @@ export function InvestmentsPage() {
                       className="badge border border-white/10 bg-white/[0.03] text-[10px] tabular"
                     >
                       <span className="text-muted">{item.label} (3M):</span>
-                      <span className={pos ? 'text-emerald-300' : 'text-coral-400'}>
+                      <span className={pos ? 'text-[#55DDA5]' : 'text-coral-400'}>
                         {formatSignedPercent(item.change3mPercent)}
                       </span>
                     </span>
@@ -1204,8 +1217,8 @@ export function InvestmentsPage() {
                   className={cn(
                     'rounded-xl px-3 py-1.5 text-xs font-medium transition',
                     activeAgentTab === tab.id
-                      ? 'bg-[#D4AF37]/20 text-[#FDE68A] ring-1 ring-[#D4AF37]/40'
-                      : 'bg-white/[0.03] text-muted hover:text-mint-100',
+                      ? 'bg-[#2D2014]/75 text-[var(--text-primary)] ring-1 ring-[#E3D9CC]/40'
+                      : 'bg-white/[0.03] text-muted hover:text-[var(--text-primary)]',
                   )}
                 >
                   {tab.label}
@@ -1213,7 +1226,7 @@ export function InvestmentsPage() {
               ))}
             </div>
 
-            <div className="rounded-2xl border border-[#D4AF37]/15 bg-[#1A1410]/90 p-4 text-sm leading-relaxed text-mint-100 whitespace-pre-line">
+            <div className="rounded-2xl border border-[#FFBE5A]/20 bg-[#2D2014]/75 p-4 text-sm leading-relaxed text-[var(--text-primary)] whitespace-pre-line">
               {activeAgentTab === 'review'
                 ? insight.agent3Review
                 : activeAgentTab === 'agent1'
@@ -1230,11 +1243,11 @@ export function InvestmentsPage() {
       <Surface className="p-5 xl:col-span-12">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div className="flex items-center gap-2">
-            <span className="icon-halo flex h-8 w-8 items-center justify-center rounded-xl text-emerald-300">
+            <span className="icon-halo flex h-8 w-8 items-center justify-center rounded-xl text-[#55DDA5]">
               <TrendingUpIcon className="h-4 w-4" />
             </span>
             <div>
-              <h2 className="text-base font-semibold text-mint-50">
+              <h2 className="text-base font-semibold text-[var(--text-primary)]">
                 Simulador Panorâmico: Renda Fixa vs Tesouro Selic vs Poupança vs FIIs
               </h2>
               <p className="text-xs text-muted">
@@ -1249,7 +1262,7 @@ export function InvestmentsPage() {
             <span className="badge border border-white/10 bg-white/[0.04] text-mint-200 tabular">
               Selic: {formatPercent(selicAnnual)} a.a.
             </span>
-            <span className="badge border border-white/10 bg-white/[0.04] text-emerald-300 tabular">
+            <span className="badge border border-white/10 bg-white/[0.04] text-[#55DDA5] tabular">
               DY médio FIIs: {formatPercent(fiiAvgDyPercent)} a.a.
             </span>
           </div>
@@ -1275,7 +1288,7 @@ export function InvestmentsPage() {
                 step={5000}
                 value={Math.min(simInitialCents, 5000000)}
                 onChange={(e) => setSimInitialCents(Number(e.target.value))}
-                className="mt-2 w-full accent-[#D4AF37]"
+                className="mt-2 w-full accent-[#E3D9CC]"
               />
             </div>
 
@@ -1297,8 +1310,8 @@ export function InvestmentsPage() {
                     className={cn(
                       'rounded-lg border px-2 py-1 text-[11px] tabular transition',
                       simMonthlyCents === preset
-                        ? 'border-[#D4AF37]/50 bg-[#D4AF37]/15 text-emerald-300'
-                        : 'border-white/10 bg-white/[0.02] text-muted hover:text-mint-100',
+                        ? 'border-[#FFBE5A]/20 bg-[#2D2014]/75 text-[#55DDA5]'
+                        : 'border-white/10 bg-white/[0.02] text-muted hover:text-[var(--text-primary)]',
                     )}
                   >
                     {preset === 0 ? 'Único' : formatBRL(preset)}
@@ -1312,7 +1325,7 @@ export function InvestmentsPage() {
                 <label htmlFor="sim-months" className="field-label mb-0">
                   Prazo
                 </label>
-                <span className="text-sm font-semibold text-[#FDE68A] tabular">
+                <span className="text-sm font-semibold text-[var(--text-primary)] tabular">
                   {simMonths} {simMonths === 1 ? 'mês' : 'meses'}
                 </span>
               </div>
@@ -1323,7 +1336,7 @@ export function InvestmentsPage() {
                 max={60}
                 value={simMonths}
                 onChange={(e) => setSimMonths(Number(e.target.value))}
-                className="mt-2 w-full accent-[#D4AF37]"
+                className="mt-2 w-full accent-[#E3D9CC]"
               />
               <div className="mt-3 flex justify-between gap-2 text-[11px] text-muted">
                 <label className="flex items-center gap-1">
@@ -1334,7 +1347,7 @@ export function InvestmentsPage() {
                     max={150}
                     value={cdbPct}
                     onChange={(e) => setCdbPct(Math.max(50, Number(e.target.value) || 100))}
-                    className="w-14 rounded-lg border border-[#D4AF37]/20 bg-[#1A1410] px-1.5 py-0.5 text-right text-xs text-mint-50 tabular"
+                    className="w-14 rounded-lg border border-[#FFBE5A]/20 bg-[#17120D]/80 px-1.5 py-0.5 text-right text-xs text-[var(--text-primary)] tabular"
                   />
                 </label>
                 <label className="flex items-center gap-1">
@@ -1345,7 +1358,7 @@ export function InvestmentsPage() {
                     max={120}
                     value={lciPct}
                     onChange={(e) => setLciPct(Math.max(50, Number(e.target.value) || 90))}
-                    className="w-14 rounded-lg border border-[#D4AF37]/20 bg-[#1A1410] px-1.5 py-0.5 text-right text-xs text-mint-50 tabular"
+                    className="w-14 rounded-lg border border-[#FFBE5A]/20 bg-[#17120D]/80 px-1.5 py-0.5 text-right text-xs text-[var(--text-primary)] tabular"
                   />
                 </label>
               </div>
@@ -1405,15 +1418,15 @@ export function InvestmentsPage() {
                     target="_blank"
                     rel="noopener noreferrer"
                     className={cn(
-                      'group flex flex-col justify-between rounded-2xl border p-3 transition-all duration-300 hover:-translate-y-0.5 hover:border-[#D4AF37]/50 hover:bg-[#1C1610]/85 hover:shadow-[0_16px_40px_rgba(212,175,55,0.13)]',
+                      'group flex flex-col justify-between rounded-2xl border p-3 transition-all duration-300 hover:-translate-y-0.5 hover:border-[#FFB52E]/45 hover:bg-[#3A2919]/80 hover:shadow-[inset_0_1px_0_rgba(227,217,204,0.08)]',
                       isBest
-                        ? 'border-[#D4AF37]/45 bg-[#D4AF37]/[0.08] shadow-[0_0_24px_-12px_rgba(212,175,55,0.45)]'
-                        : 'border-[#D4AF37]/15 bg-[#1A1410]/70',
+                        ? 'border-[#FFBE5A]/20 bg-gradient-to-r from-[#FFB52E] to-[#F59E0B]/[0.08] shadow-[0_0_24px_-12px_rgba(255,255,255,0.18)]'
+                        : 'border-[#FFBE5A]/20 bg-[#2D2014]/75',
                     )}
                   >
                     <div>
                       <div className="flex items-center justify-between gap-1">
-                        <span className="flex items-center gap-1.5 text-xs font-semibold text-mint-50">
+                        <span className="flex items-center gap-1.5 text-xs font-semibold text-[var(--text-primary)]">
                           <span
                             className="h-2 w-2 rounded-full"
                             style={{ backgroundColor: item.color }}
@@ -1423,14 +1436,14 @@ export function InvestmentsPage() {
                         <span className="text-[10px] text-muted">{item.subtitle}</span>
                       </div>
 
-                      <p className="mt-2 text-base font-bold text-mint-50 tabular">
+                      <p className="mt-2 text-base font-bold text-[var(--text-primary)] tabular">
                         {formatBRL(item.data.netFinalCents)}
                       </p>
 
                       <div className="mt-1.5 space-y-0.5 text-[10px] text-muted tabular">
                         <div className="flex justify-between">
                           <span>Lucro</span>
-                          <span className="text-emerald-300">
+                          <span className="text-[#55DDA5]">
                             +{formatBRL(item.data.netProfitCents)}
                           </span>
                         </div>
@@ -1439,8 +1452,8 @@ export function InvestmentsPage() {
                           <span
                             className={
                               item.data.realReturnVsIpcaPercent >= 0
-                                ? 'text-emerald-300'
-                                : 'text-coral-300'
+                                ? 'text-[#55DDA5]'
+                                : 'text-[#F47791]'
                             }
                           >
                             {item.data.realReturnVsIpcaPercent >= 0 ? '+' : ''}
@@ -1450,7 +1463,7 @@ export function InvestmentsPage() {
                       </div>
                     </div>
 
-                    <div className="mt-2.5 flex items-center justify-between border-t border-[#D4AF37]/10 pt-2 text-[10px] font-semibold text-[#FDE68A]/85 group-hover:text-[#FDE68A]">
+                    <div className="mt-2.5 flex items-center justify-between border-t border-[#FFBE5A]/20 pt-2 text-[10px] font-semibold text-[var(--text-muted)] group-hover:text-[var(--text-primary)]">
                       <span>Acessar / Investir</span>
                       <ExternalLinkIcon className="h-3 w-3" />
                     </div>
@@ -1496,7 +1509,7 @@ export function InvestmentsPage() {
               ];
 
               return (
-                <div className="rounded-2xl border border-[#D4AF37]/10 bg-[#1A1410]/80 p-3">
+                <div className="rounded-2xl border border-[#FFBE5A]/20 bg-[#2D2014]/75 p-3">
                   <div className="mb-2 flex flex-wrap items-center justify-between gap-2 text-[11px] text-muted">
                     <span>Curva de evolução líquida ({simMonths} meses)</span>
                     <div className="flex flex-wrap items-center gap-3">

@@ -12,12 +12,12 @@ type ButtonProps = ButtonHTMLAttributes<HTMLButtonElement> & {
 
 const VARIANTS: Record<Variant, string> = {
   primary:
-    'bg-gradient-to-r from-[#E6C35C] via-[#D4AF37] to-[#B8860B] text-[#0A0806] font-semibold shadow-[0_4px_20px_rgba(212,175,55,0.28)] hover:brightness-110',
+    'bg-gradient-to-r from-[#FFB52E] to-[#F59E0B] text-[#0B0907] font-semibold shadow-[0_6px_20px_-4px_rgba(255,181,46,0.38)] hover:brightness-105',
   ghost:
-    'border border-[#D4AF37]/25 bg-[#221A14]/80 text-[#FAF7F2] hover:border-[#D4AF37]/55 hover:bg-[#2A2018]',
+    'border border-[#FFBE5A]/20 bg-[#2D2014]/70 text-[#F5F0E8] backdrop-blur-md hover:border-[#FFB52E]/45 hover:bg-[#3A2919]/80 hover:text-[#FFD580]',
   danger:
-    'border border-coral-400/30 bg-coral-500/15 text-coral-300 hover:border-coral-400/50 hover:bg-coral-500/25',
-  quiet: 'text-[#B8AEA2] hover:bg-[#261D16]/70 hover:text-[#FAF7F2]',
+    'border border-[#F47791]/30 bg-[#F47791]/15 text-[#F47791] hover:border-[#F47791]/50 hover:bg-[#F47791]/25',
+  quiet: 'text-[#A9A198] hover:bg-[#2D2014]/65 hover:text-[#FFD580]',
 };
 
 const SIZES: Record<Size, string> = {

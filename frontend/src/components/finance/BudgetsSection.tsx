@@ -99,7 +99,7 @@ export function BudgetsSection({ variant = 'dashboard' }: BudgetsSectionProps) {
           size="sm"
           fullWidth
           onClick={openCreate}
-          className="justify-start border border-dashed border-[#D4AF37]/20 text-muted hover:border-[#D4AF37]/40 hover:text-[#FDE68A]"
+          className="justify-start border border-dashed border-[#FFBE5A]/20 text-muted hover:border-[#FFB52E]/45 hover:text-[var(--text-primary)]"
         >
           <PlusIcon className="h-4 w-4" />
           Definir meta de gasto
@@ -114,7 +114,7 @@ export function BudgetsSection({ variant = 'dashboard' }: BudgetsSectionProps) {
       <Surface className="p-4">
         <div className="mb-3 flex items-start justify-between gap-2">
           <div>
-            <h2 className="text-sm font-semibold tracking-tight text-mint-50">Metas do mês</h2>
+            <h2 className="text-sm font-semibold tracking-tight text-[var(--text-primary)]">Metas do mês</h2>
             <p className="text-[11px] text-muted">
               {monthLabel(month)} · consumo de débito + cartão
             </p>

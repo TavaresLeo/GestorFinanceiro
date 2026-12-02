@@ -65,7 +65,7 @@ export function TransactionForm({ onSubmit, submitting }: TransactionFormProps) 
 
   return (
     <form onSubmit={handleSubmit} className="space-y-4">
-      <div className="grid grid-cols-2 gap-1 rounded-full border border-[#D4AF37]/10 bg-white/[0.02] p-1">
+      <div className="grid grid-cols-2 gap-1 rounded-full border border-[#FFBE5A]/20 bg-white/[0.02] p-1">
         {(
           [
             { value: 'income', label: 'Entrada' },
@@ -80,9 +80,9 @@ export function TransactionForm({ onSubmit, submitting }: TransactionFormProps) 
               'rounded-full py-2.5 text-sm font-semibold tracking-tight transition',
               type === option.value
                 ? option.value === 'income'
-                  ? 'bg-[#D4AF37]/15 text-[#FDE68A] shadow-[inset_0_0_0_1px_rgba(212,175,55,0.2)]'
-                  : 'bg-coral-500/15 text-coral-300 shadow-[inset_0_0_0_1px_rgba(251,113,133,0.2)]'
-                : 'text-muted hover:text-mint-100',
+                  ? 'bg-[#2D2014]/75 text-[var(--text-primary)] shadow-[inset_0_0_0_1px_rgba(255,255,255,0.18)]'
+                  : 'bg-coral-500/15 text-[#F47791] shadow-[inset_0_0_0_1px_rgba(251,113,133,0.2)]'
+                : 'text-muted hover:text-[var(--text-primary)]',
             )}
           >
             {option.label}
@@ -163,8 +163,8 @@ export function TransactionForm({ onSubmit, submitting }: TransactionFormProps) 
               className={cn(
                 'rounded-xl border py-2.5 text-sm font-semibold tracking-tight transition',
                 status === option.value
-                  ? 'border-[#D4AF37]/40 bg-[#D4AF37]/10 text-[#FDE68A]'
-                  : 'border-[#D4AF37]/15 bg-white/[0.02] text-muted hover:text-mint-100',
+                  ? 'border-[#FFBE5A]/20 bg-[#2D2014]/75 text-[var(--text-primary)]'
+                  : 'border-[#FFBE5A]/20 bg-white/[0.02] text-muted hover:text-[var(--text-primary)]',
               )}
             >
               {option.label}
@@ -174,7 +174,7 @@ export function TransactionForm({ onSubmit, submitting }: TransactionFormProps) 
       </div>
 
       {type === 'expense' ? (
-        <label className="flex items-center gap-3 rounded-xl border border-[#D4AF37]/15 bg-white/[0.02] px-3.5 py-3 text-sm text-mint-100">
+        <label className="flex items-center gap-3 rounded-xl border border-[#FFBE5A]/20 bg-white/[0.02] px-3.5 py-3 text-sm text-[var(--text-primary)]">
           <input
             type="checkbox"
             checked={isFixed}

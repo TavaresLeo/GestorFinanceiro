@@ -16,6 +16,7 @@ const APP_SHELL = [
   '/',
   '/index.html',
   '/manifest.json',
+  '/images/bg-market-bull.jpg',
   '/icons/icon.svg',
   '/icons/icon-192.png',
   '/icons/icon-512.png',

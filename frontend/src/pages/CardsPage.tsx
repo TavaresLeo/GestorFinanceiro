@@ -18,7 +18,7 @@ import { VirtualCard } from '../components/finance/VirtualCard';
 import { Button } from '../components/ui/Button';
 import { Sheet } from '../components/ui/Sheet';
 import { Surface } from '../components/ui/Surface';
-import { CheckIcon, PlusIcon, UploadIcon } from '../components/ui/icons';
+import { CheckIcon, PlusIcon, TrashIcon, UploadIcon } from '../components/ui/icons';
 import type { Statement, StatementItem } from '../types/api';
 
 /** Cartões: abas isoladas, cartão virtual, fatura do mês, pagamento e compra parcelada. */
@@ -37,6 +37,8 @@ export function CardsPage() {
   const [cardFormOpen, setCardFormOpen] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [paying, setPaying] = useState(false);
+  const [confirmDelete, setConfirmDelete] = useState(false);
+  const [deletingCard, setDeletingCard] = useState(false);
   const [busyId, setBusyId] = useState<number | null>(null);
 
   const activeId = selectedId ?? cardList[0]?.id ?? null;
@@ -171,6 +173,22 @@ export function CardsPage() {
     [statement.data?.items],
   );
 
+  async function handleDeleteCard() {
+    if (!activeCard) return;
+    setDeletingCard(true);
+    try {
+      await cardsService.remove(activeCard.id);
+      setConfirmDelete(false);
+      setSelectedId(null);
+      cards.reload();
+      show(`Cartão "${activeCard.name}" excluído.`, 'info');
+    } catch (error) {
+      show(errorMessage(error), 'error');
+    } finally {
+      setDeletingCard(false);
+    }
+  }
+
   async function handlePayInvoice() {
     if (!activeCard || payablePending.length === 0) return;
 
@@ -202,16 +220,19 @@ export function CardsPage() {
       <CardTabs
         cards={cardList}
         selectedId={activeId}
-        onSelect={setSelectedId}
+        onSelect={(id) => {
+          setSelectedId(id);
+          setConfirmDelete(false);
+        }}
         onNewCard={() => setCardFormOpen(true)}
       />
 
       {cardList.length === 0 && !cards.loading ? (
         <Surface className="px-6 py-12 text-center">
-          <span className="icon-halo mx-auto flex h-12 w-12 items-center justify-center rounded-2xl text-[#FDE68A]">
+          <span className="icon-halo mx-auto flex h-12 w-12 items-center justify-center rounded-2xl text-[var(--text-primary)]">
             <PlusIcon className="h-5 w-5" />
           </span>
-          <p className="mt-4 text-sm font-semibold text-mint-50">Nenhum cartão cadastrado.</p>
+          <p className="mt-4 text-sm font-semibold text-[var(--text-primary)]">Nenhum cartão cadastrado.</p>
           <p className="mt-1 text-xs text-muted">
             Cadastre um cartão para ter uma aba exclusiva com a fatura dele.
           </p>
@@ -245,13 +266,47 @@ export function CardsPage() {
                 <CheckIcon className="h-4 w-4" />
                 {paying ? 'Pagando…' : 'Pagar fatura'}
               </Button>
+              {confirmDelete ? (
+                <div className="col-span-2 flex items-center justify-between gap-2 rounded-xl border border-coral-400/30 bg-coral-500/10 p-2">
+                  <span className="text-[11px] text-coral-200">
+                    Excluir {activeCard.name} e suas faturas?
+                  </span>
+                  <div className="flex items-center gap-1.5">
+                    <Button
+                      size="sm"
+                      variant="danger"
+                      onClick={() => void handleDeleteCard()}
+                      disabled={deletingCard}
+                    >
+                      {deletingCard ? 'Excluindo…' : 'Confirmar'}
+                    </Button>
+                    <Button
+                      size="sm"
+                      variant="quiet"
+                      onClick={() => setConfirmDelete(false)}
+                      disabled={deletingCard}
+                    >
+                      Cancelar
+                    </Button>
+                  </div>
+                </div>
+              ) : (
+                <Button
+                  variant="danger"
+                  className="col-span-2"
+                  onClick={() => setConfirmDelete(true)}
+                >
+                  <TrashIcon className="h-4 w-4" />
+                  Excluir cartão
+                </Button>
+              )}
             </div>
           </div>
 
           <Surface className="overflow-hidden xl:col-span-7">
-            <div className="flex items-baseline justify-between gap-3 border-b border-[#D4AF37]/[0.08] px-4 py-3">
+            <div className="flex items-baseline justify-between gap-3 border-b border-[#E3D9CC]/35/[0.08] px-4 py-3">
               <div>
-                <h2 className="text-sm font-semibold tracking-tight text-mint-50">
+                <h2 className="text-sm font-semibold tracking-tight text-[var(--text-primary)]">
                   Itens da fatura
                 </h2>
                 <p className="text-[11px] text-muted">
@@ -259,7 +314,7 @@ export function CardsPage() {
                 </p>
               </div>
               <div className="text-right">
-                <p className="tabular text-sm font-semibold text-mint-50">
+                <p className="tabular text-sm font-semibold text-[var(--text-primary)]">
                   {formatBRL(totals?.totalCents ?? 0)}
                 </p>
                 <p className="text-[10px] text-muted">
@@ -272,7 +327,7 @@ export function CardsPage() {
               <p className="px-4 py-10 text-center text-sm text-muted">Carregando fatura…</p>
             ) : statementItems.length === 0 ? (
               <div className="px-4 py-10 text-center">
-                <p className="text-sm text-mint-100">
+                <p className="text-sm text-[var(--text-primary)]">
                   Sem gastos de {activeCard.name} em {monthLabel(month)}.
                 </p>
                 <p className="mt-1 text-xs text-muted">

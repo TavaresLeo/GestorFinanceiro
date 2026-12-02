@@ -26,3 +26,11 @@ npm-debug.log*
 .vscode/*
 !.vscode/extensions.json
 .idea/
+
+# Capacitor / Android (versiona estrutura nativa, ignora artefatos de build e cache Gradle)
+frontend/android/.gradle/
+frontend/android/app/build/
+frontend/android/build/
+frontend/android/local.properties
+frontend/android/captures/
+frontend/android/app/src/main/assets/public/

@@ -22,7 +22,7 @@ export function getDb(): Db {
   // WAL: leituras não bloqueiam escritas — bom para um app pessoal local.
   db.pragma('journal_mode = WAL');
   db.pragma('foreign_keys = ON');
-  db.pragma('busy_timeout = 5000');
+  db.pragma('busy_timeout = 10000');
   db.pragma('synchronous = NORMAL');
 
   connection = db;

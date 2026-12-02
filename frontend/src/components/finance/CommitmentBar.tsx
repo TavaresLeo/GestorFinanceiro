@@ -12,7 +12,7 @@ function toneFor(percent: number | null): { bar: string; text: string; label: st
   if (percent <= 50) {
     return {
       bar: 'bg-gradient-to-r from-emerald-600 to-emerald-300',
-      text: 'text-[#FDE68A]',
+      text: 'text-[var(--text-primary)]',
       label: 'Saudável',
     };
   }
@@ -25,7 +25,7 @@ function toneFor(percent: number | null): { bar: string; text: string; label: st
   }
   return {
     bar: 'bg-gradient-to-r from-coral-500 to-coral-300',
-    text: 'text-coral-300',
+    text: 'text-[#F47791]',
     label: 'Comprometido',
   };
 }

@@ -43,7 +43,7 @@ export function SyncBanner() {
   return (
     <div
       role="status"
-      className="mb-4 flex items-center justify-between gap-3 rounded-2xl border border-[#D4AF37]/15 bg-[#1A1410]/85 px-3.5 py-2 text-xs text-muted backdrop-blur-md"
+      className="mb-4 flex items-center justify-between gap-3 rounded-2xl border border-[#FFBE5A]/20 bg-[#2D2014]/75 px-3.5 py-2 text-xs text-muted backdrop-blur-md"
     >
       <div className="flex min-w-0 items-center gap-2">
         <CloudOffIcon className="h-3.5 w-3.5 shrink-0 text-muted" />
@@ -54,7 +54,7 @@ export function SyncBanner() {
         type="button"
         onClick={() => void syncNow(true)}
         disabled={isSyncing}
-        className="inline-flex shrink-0 items-center gap-1 rounded-lg border border-[#D4AF37]/20 bg-white/[0.03] px-2 py-1 text-[11px] font-medium text-mint-100 transition hover:border-[#D4AF37]/40 disabled:opacity-60"
+        className="inline-flex shrink-0 items-center gap-1 rounded-lg border border-[#FFBE5A]/20 bg-white/[0.03] px-2 py-1 text-[11px] font-medium text-[var(--text-primary)] transition hover:border-[#FFB52E]/45 disabled:opacity-60"
       >
         <RefreshIcon className={cn('h-3 w-3', isSyncing && 'animate-spin')} />
         Verificar

@@ -16,6 +16,7 @@ if [[ ! -f "$DB_PATH" ]]; then
 fi
 
 mkdir -p "$BACKUP_DIR"
+chmod 700 "$BACKUP_DIR"
 
 if command -v sqlite3 >/dev/null 2>&1; then
   sqlite3 "$DB_PATH" ".backup '${DEST_FILE}'"
@@ -36,6 +37,7 @@ else
   ' "$DB_PATH" "$DEST_FILE"
 fi
 
+chmod 600 "$DEST_FILE"
 echo "[backup] Criado: $DEST_FILE"
 
 # Retenção automática: mantém apenas os 12 backups mais recentes.

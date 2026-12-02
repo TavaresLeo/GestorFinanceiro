@@ -11,14 +11,16 @@ dotenv.config();
 const envSchema = z.object({
   NODE_ENV: z.enum(['development', 'test', 'production']).default('development'),
   // Prefixo APP_ evita colisão com variáveis genéricas do sistema (ex.: PORT).
-  APP_HOST: z.string().min(1).default('0.0.0.0'),
+  APP_HOST: z.string().min(1).default('127.0.0.1'),
   APP_PORT: z.coerce.number().int().min(1).max(65535).default(8000),
   DATABASE_PATH: z.string().min(1).default('./data/financas.sqlite'),
+  DB_PATH: z.string().optional(),
   ACCESS_PIN: z
     .string()
     .regex(/^\d{4,6}$/, 'ACCESS_PIN deve conter de 4 a 6 dígitos numéricos'),
   SESSION_TTL_HOURS: z.coerce.number().int().positive().max(24 * 365).default(168),
-  CORS_ORIGIN: z.string().min(1).default('http://localhost:5173'),
+  CORS_ORIGINS: z.string().optional().default(''),
+  CORS_ORIGIN: z.string().optional().default('http://localhost:5173'),
   LLM_API_KEY: z.string().optional().default(''),
   LLM_BASE_URL: z.string().optional().default(''),
   LLM_MODEL: z.string().optional().default('gpt-4o-mini'),
@@ -61,16 +63,24 @@ export function getEnv(): AppEnv {
   }
 
   const data = parsed.data;
+  const rawCorsOrigins = data.CORS_ORIGINS.trim() || data.CORS_ORIGIN.trim();
+  const parsedCorsOrigins = Array.from(
+    new Set(
+      rawCorsOrigins
+        .split(',')
+        .map((origin) => origin.trim().replace(/\/+$/, ''))
+        .filter((origin) => Boolean(origin) && origin !== '*'),
+    ),
+  );
+
   cached = {
     NODE_ENV: data.NODE_ENV,
     HOST: data.APP_HOST,
     PORT: data.APP_PORT,
-    DATABASE_PATH: path.resolve(process.cwd(), data.DATABASE_PATH),
+    DATABASE_PATH: path.resolve(process.cwd(), data.DB_PATH?.trim() || data.DATABASE_PATH),
     ACCESS_PIN: data.ACCESS_PIN,
     SESSION_TTL_HOURS: data.SESSION_TTL_HOURS,
-    CORS_ORIGINS: data.CORS_ORIGIN.split(',')
-      .map((origin) => origin.trim())
-      .filter(Boolean),
+    CORS_ORIGINS: parsedCorsOrigins,
     LLM_API_KEY: data.LLM_API_KEY.trim(),
     LLM_BASE_URL: data.LLM_BASE_URL.trim().replace(/\/+$/, ''),
     LLM_MODEL: data.LLM_MODEL.trim() || 'gpt-4o-mini',
