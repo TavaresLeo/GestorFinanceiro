@@ -1,11 +1,9 @@
 import type { ReactNode } from 'react';
 import type { ComponentType, SVGProps } from 'react';
-import { useAuth } from '../../hooks/useAuth';
 import { cn } from '../../lib/cn';
 import {
   ChartIcon,
   CreditCardIcon,
-  LockIcon,
   NewspaperIcon,
   TrendingUpIcon,
   WalletIcon,
@@ -120,8 +118,6 @@ export function AppShell({
   onViewChange: (view: AppView) => void;
   children: ReactNode;
 }) {
-  const { logout } = useAuth();
-
   return (
     <div className="relative min-h-full">
       {/* Cabeçalho: seletor global de mês sempre acessível */}
@@ -130,14 +126,6 @@ export function AppShell({
           {/* Mobile */}
           <div className="flex items-center justify-between md:hidden">
             <Brand />
-            <button
-              type="button"
-              onClick={() => void logout()}
-              aria-label="Bloquear aplicativo"
-              className="rounded-full border border-[#FFBE5A]/20 bg-[#2D2014]/75 p-2.5 text-[#A9A198] backdrop-blur-md transition-all duration-200 hover:border-[#FFB52E]/45 hover:bg-[#3A2919]/80 hover:text-[#FFD580]"
-            >
-              <LockIcon className="h-4 w-4" />
-            </button>
           </div>
 
           {/* Desktop */}
@@ -161,15 +149,6 @@ export function AppShell({
             <div className="ml-auto w-64">
               <MonthSelector />
             </div>
-
-            <button
-              type="button"
-              onClick={() => void logout()}
-              aria-label="Bloquear aplicativo"
-              className="rounded-full border border-[#FFBE5A]/20 bg-[#2D2014]/75 p-2.5 text-[#A9A198] backdrop-blur-md transition-all duration-200 hover:border-[#FFB52E]/45 hover:bg-[#3A2919]/80 hover:text-[#FFD580]"
-            >
-              <LockIcon className="h-4 w-4" />
-            </button>
           </div>
 
           {/* Seletor de mês (mobile) */}

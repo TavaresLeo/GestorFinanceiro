@@ -1,15 +1,6 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
 import type { ReactNode } from 'react';
-import { authService } from '../services/auth.service';
-import {
-  clearAuthToken,
-  getAuthToken,
-  isNetworkError,
-  setAuthToken,
-  setServerOnline,
-  setUnauthorizedHandler,
-} from '../services/api';
-import { hasOfflineCredentials, saveOfflinePinHash, verifyOfflinePin } from '../services/storage';
+import { clearAuthToken, setServerOnline, setUnauthorizedHandler } from '../services/api';
 
 type AuthStatus = 'checking' | 'locked' | 'unlocked';
 
@@ -29,91 +20,20 @@ const AuthContext = createContext<AuthValue | null>(null);
  * o acesso offline após verificação local.
  */
 export function AuthProvider({ children }: { children: ReactNode }) {
-  const [status, setStatus] = useState<AuthStatus>(() =>
-    getAuthToken() ? 'checking' : 'locked',
-  );
-  const [canUnlockOffline, setCanUnlockOffline] = useState<boolean>(() => hasOfflineCredentials());
+  const [status] = useState<AuthStatus>('unlocked');
+  const [canUnlockOffline] = useState<boolean>(true);
 
   useEffect(() => {
-    setUnauthorizedHandler(() => {
-      setCanUnlockOffline(false);
-      setStatus('locked');
-    });
+    setUnauthorizedHandler(null);
     return () => setUnauthorizedHandler(null);
   }, []);
 
-  // Token salvo no localStorage: confirma no servidor; se estiver offline, mantém credenciais para desbloqueio local.
-  useEffect(() => {
-    if (status !== 'checking') return;
-
-    let active = true;
-    authService
-      .session()
-      .then(() => {
-        if (!active) return;
-        setCanUnlockOffline(hasOfflineCredentials());
-        setStatus('unlocked');
-      })
-      .catch((error: unknown) => {
-        if (!active) return;
-        if (isNetworkError(error)) {
-          setServerOnline(false);
-          setCanUnlockOffline(hasOfflineCredentials());
-        } else {
-          setCanUnlockOffline(false);
-        }
-        setStatus('locked');
-      });
-
-    return () => {
-      active = false;
-    };
-  }, [status]);
-
-  const login = useCallback(async (pin: string) => {
-    try {
-      const result = await authService.login(pin);
-      setAuthToken(result.token, result.expiresAt);
-      saveOfflinePinHash(pin);
-      setServerOnline(true);
-      setCanUnlockOffline(true);
-      setStatus('unlocked');
-    } catch (error) {
-      if (!isNetworkError(error)) {
-        throw error;
-      }
-
-      setServerOnline(false);
-      if (!hasOfflineCredentials()) {
-        throw new Error('Servidor offline. Conecte-se ao PC para fazer o primeiro acesso.');
-      }
-      if (!verifyOfflinePin(pin)) {
-        throw new Error('PIN incorreto.');
-      }
-
-      setCanUnlockOffline(true);
-      setStatus('unlocked');
-    }
+  const login = useCallback(async (_pin: string) => {
+    setServerOnline(true);
   }, []);
 
   const logout = useCallback(async () => {
-    let networkFailed = false;
-    try {
-      await authService.logout();
-    } catch (error) {
-      if (isNetworkError(error)) {
-        networkFailed = true;
-      }
-    }
-
-    if (!networkFailed) {
-      clearAuthToken();
-      setCanUnlockOffline(false);
-    } else {
-      setServerOnline(false);
-      setCanUnlockOffline(hasOfflineCredentials());
-    }
-    setStatus('locked');
+    clearAuthToken();
   }, []);
 
   const value = useMemo<AuthValue>(

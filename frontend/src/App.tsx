@@ -1,10 +1,9 @@
 import { useCallback, useEffect, useState } from 'react';
-import { AuthProvider, useAuth } from './hooks/useAuth';
+import { AuthProvider } from './hooks/useAuth';
 import { MonthProvider } from './hooks/useMonth';
 import { OfflineSyncProvider } from './hooks/useOfflineSync';
 import { ToastProvider } from './hooks/useToast';
 import { AppShell, type AppView } from './components/layout/AppShell';
-import { LockPage } from './pages/LockPage';
 import { DashboardPage } from './pages/DashboardPage';
 import { CardsPage } from './pages/CardsPage';
 import { ReportPage } from './pages/ReportPage';
@@ -37,9 +36,8 @@ function resolveViewFromPath(pathname: string): AppView {
   }
 }
 
-/** Decide entre splash, tela de PIN e app desbloqueado. */
+/** Raiz do aplicativo: inicia diretamente desbloqueado. */
 function Root() {
-  const { status } = useAuth();
   const [view, setView] = useState<AppView>(() =>
     typeof window === 'undefined' ? 'overview' : resolveViewFromPath(window.location.pathname),
   );
@@ -61,21 +59,6 @@ function Root() {
     window.addEventListener('popstate', onPopState);
     return () => window.removeEventListener('popstate', onPopState);
   }, []);
-
-  if (status === 'checking') {
-    return (
-      <div className="flex min-h-full items-center justify-center">
-        <div className="flex flex-col items-center gap-4">
-          <span className="h-9 w-9 animate-spin rounded-full border border-[#FFBE5A]/20 border-t-[#E3D9CC]" />
-          <p className="text-[11px] uppercase tracking-[0.22em] text-muted">Verificando sessão</p>
-        </div>
-      </div>
-    );
-  }
-
-  if (status === 'locked') {
-    return <LockPage />;
-  }
 
   return (
     <AppShell view={view} onViewChange={handleViewChange}>

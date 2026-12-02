@@ -16,10 +16,15 @@ export function extractBearerToken(request: FastifyRequest): string | null {
 }
 
 /**
- * preHandler aplicado nos plugins de rota privados. Lança HttpError(401),
- * capturado pelo error handler global.
+ * preHandler aplicado nos plugins de rota.
+ * Por padrão permite acesso direto sem PIN (para reativar o bloqueio por PIN,
+ * defina REQUIRE_AUTH=true no backend/.env).
  */
 export async function requireAuth(request: FastifyRequest, _reply: FastifyReply): Promise<void> {
+  if (process.env.REQUIRE_AUTH !== 'true') {
+    return;
+  }
+
   const token = extractBearerToken(request);
   if (!token) {
     throw HttpError.unauthorized('Sessão ausente ou expirada. Entre com o PIN novamente.');
